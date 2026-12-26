@@ -1,8 +1,327 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050514">
-<title>ASCII Eyes</title>
-<style>html,body{margin:0;height:100%;background:#050514}</style>
-<meta http-equiv="refresh" content="0;url=convert.html">
-</head><body></body></html>
+<meta name="theme-color" content="#070718">
+<title>For you</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#050514;--cream:#ffeed6;--gold:#ffd58a;--rose:#ff9d97;--ink:#17122f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--night)}
+body{position:relative;height:100vh;height:100dvh;min-height:480px;overflow:hidden;color:var(--cream);
+  font-family:Gaegu,"Comic Sans MS","Chalkboard SE",cursive;-webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sky,.land,#stars,.veil{position:absolute;inset:0;width:100%;height:100%}
+.sky{background:linear-gradient(#070718 0%,#12113a 34%,#2c2156 56%,#6d3f68 73%,#c9767a 85%,#f7b58c 95%)}
+.sky::after{content:"";position:absolute;inset:0;background:linear-gradient(#070718,#12113a 60%,#33265c);opacity:0;transition:opacity 2.4s}
+.found .sky::after{opacity:.8}
+#stars{pointer-events:none}
+.land{top:auto;bottom:0;height:32%;overflow:visible;pointer-events:none}
+@media (min-aspect-ratio:1/1){.sky{background:linear-gradient(#070718 0%,#12113a 28%,#2c2156 46%,#6d3f68 60%,#c9767a 70%,#f7b58c 79%)}}
+.tail{animation:tail 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes tail{50%{transform:scale(1.07,1.04)}}
+.window{animation:lamp 5s ease-in-out infinite}
+@keyframes lamp{50%{opacity:.75}}
+
+main{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  padding:max(11vh,env(safe-area-inset-top)) 24px 0}
+#moon{appearance:none;border:0;background:none;padding:0;cursor:pointer;width:min(70vw,36vh,330px);aspect-ratio:1;
+  flex:none;border-radius:50%;color:inherit;transition:transform 1.8s cubic-bezier(.6,0,.3,1),opacity 1.4s}
+#moon svg{display:block;width:100%;height:100%;overflow:visible;animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px) rotate(1.5deg)}}
+.cap{animation:sway 6s ease-in-out infinite;transform-origin:150px 60px}
+@keyframes sway{50%{transform:rotate(3deg)}}
+.eyes-open,.mouth-o,.mouth-sad,.brows{opacity:0}
+.blush{opacity:.45;transition:opacity .6s}
+.awake .eyes-shut,.awake .mouth,.awake .zzz{opacity:0}
+.awake .eyes-open{opacity:1}
+.awake[data-mood=happy] .mouth{opacity:1}
+.awake[data-mood=happy] .blush{opacity:.95}
+.awake[data-mood=wow] .mouth-o{opacity:1}
+.awake[data-mood=wow] .blush{opacity:.95}
+.awake[data-mood=sad] .mouth-sad,.awake[data-mood=sad] .brows{opacity:1}
+.lids{animation:blink 4.6s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.zzz text{animation:zzz 3.6s ease-in infinite;opacity:0;font:700 30px Gaegu,cursive;fill:var(--cream)}
+.zzz text:nth-child(2){animation-delay:1.2s}.zzz text:nth-child(3){animation-delay:2.4s}
+@keyframes zzz{0%{opacity:0;transform:translate(0,0)}25%{opacity:.9}100%{opacity:0;transform:translate(26px,-52px)}}
+.hop{animation:hop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{35%{transform:translateY(-20px) scale(1.05,.97)}70%{transform:translateY(3px) scale(.98,1.02)}}
+.found #moon{transform:translateY(-75vh) scale(.6);opacity:0;pointer-events:none}
+
+#say{margin:clamp(12px,3.4vh,34px) 0 0;min-height:2.3em;max-width:16em;text-align:center;text-wrap:balance;
+  font-weight:700;font-size:clamp(27px,3.9vh,38px);line-height:1.15;text-shadow:0 2px 14px #0b0a26}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#next{min-height:52px;margin-top:10px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.go{font:700 23px/1 Gaegu,"Comic Sans MS",cursive;cursor:pointer;border-radius:99px;padding:13px 24px 14px;min-height:50px;
+  border:2px solid var(--gold);background:var(--gold);color:var(--ink);transition:transform .2s;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
+.go.soft{background:#1c1743;color:var(--cream);border-color:#8d79ad}
+.go:hover{transform:translateY(-2px) rotate(-1deg)}.go:active{transform:scale(.96)}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
+.more{width:20px;height:20px;fill:var(--gold);animation:nudge 1.3s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(6px)}}
+.found #say{margin-top:clamp(22px,5vh,44px)}
+.veil{background:var(--night);opacity:0;pointer-events:none;transition:opacity 1.1s}
+.leaving .veil{opacity:1}
+@media (max-height:760px){main{padding-top:6vh}}
+@media (max-height:560px){main{padding-top:14px}}
+/* ---- the surprise hunt ---- */
+main{pointer-events:none}main>*{pointer-events:auto}#say,#count{pointer-events:none}
+#moon{transition:width .9s cubic-bezier(.6,0,.3,1),transform 1.8s cubic-bezier(.6,0,.3,1),opacity 1.4s}
+.exploring #moon{width:min(42vw,22vh,220px)}
+.exploring #say{margin-top:14px}
+.exploring #next{display:none}
+#count{display:none;gap:9px;margin-top:8px}
+.exploring #count{display:flex}
+#count svg{width:23px;height:23px;fill:#1c1743;stroke:#d9a7b6;stroke-width:1.8;transition:fill .4s}
+#count .on{fill:var(--rose);stroke:var(--rose);animation:hop .7s}
+.thing{outline-offset:4px}
+.exploring .thing{pointer-events:all;cursor:pointer}
+.thing:focus-visible{outline:3px solid var(--cream)}
+.exploring .thing:not(.got) .wig{animation:wig 4.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+#cats .wig{animation-delay:1.1s!important}#house .wig{animation-delay:2.2s!important}#balloon .wig{animation-delay:3.1s!important}
+@keyframes wig{0%,76%,100%{transform:none}81%{transform:rotate(-4deg)}87%{transform:rotate(4deg)}93%{transform:rotate(-2deg)}}
+.head{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.3,1.5,.5,1)}
+.got .head{transform:rotate(17deg) translateX(3px)}
+.bud{transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s,opacity .4s}
+.bloom{transform-box:fill-box;transform-origin:center;transform:scale(0) rotate(-90deg);transition:transform 1s cubic-bezier(.3,1.5,.5,1)}
+.got .bud{transform:scale(.4);opacity:0}.got .bloom{transform:none}
+.f2{transition-delay:.18s}.f3{transition-delay:.36s}
+.halo{opacity:.12;transition:opacity 1s}.got .halo{opacity:.8}
+.float{position:absolute;appearance:none;border:0;background:none;padding:0;opacity:0;pointer-events:none;transition:opacity 1s,transform 2s;border-radius:24px}
+.exploring .float{opacity:1}
+.float svg{display:block;width:100%;overflow:visible;animation:bob 7s ease-in-out infinite}
+#cloud{left:7%;top:51%;width:112px;transform:translateX(-60px)}
+#balloon{right:9%;top:47.5%;width:74px;transform:translateY(60px)}
+.exploring .float{transform:none!important}
+.found .float{transform:translateY(-60px)!important}
+.awk{opacity:0}.got .awk{opacity:1}.got .slp{opacity:0}
+@media (min-aspect-ratio:1/1){#cloud{left:17%;top:25%;width:150px}#balloon{right:18%;top:19%;width:104px}}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+</style></head>
+<body>
+<div class="sky"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<svg class="land" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice">
+  <path fill="#6b3b62" d="M0 250C150 190 270 215 400 245S700 270 860 215 1100 200 1200 235V400H0Z"/>
+  <path fill="#3a2350" d="M0 330C140 262 280 262 420 300S720 350 850 285 1090 262 1200 300V400H0Z"/>
+  <g id="house" class="thing" role="button" aria-label="A little house with its light on">
+    <path fill="transparent" d="M744 214H852V328H744Z"/>
+    <radialGradient id="lampglow"><stop offset=".2" stop-color="#ffd58a"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient><circle class="halo" cx="798" cy="288" r="72" fill="url(#lampglow)"/>
+    <g class="wig"><path fill="#17122f" d="M764 326V274L798 246 832 274V330Z"/><path id="chimney" fill="#17122f" d="M812 262V240H821V268Z"/>
+    <path class="window" fill="#ffd58a" d="M789 283H807V301H789Z"/><path stroke="#17122f" stroke-width="2" d="M798 283V301M789 292H807"/></g>
+  </g>
+  <path fill="#17122f" d="M0 372C200 345 400 298 600 298S1000 340 1200 368V400H0Z"/>
+  <g id="cats" class="thing" role="button" aria-label="Two cats sitting together">
+    <path fill="transparent" d="M508 206H692V312H508Z"/>
+    <g class="wig" fill="#17122f">
+      <g><path d="M517 303C513 272 526 250 545 250S577 272 573 303Z"/><g class="head"><circle cx="545" cy="240" r="17"/><path d="M529 235 530 214 543 224ZM561 235 560 214 547 224Z"/></g></g>
+      <g transform="matrix(-1 0 0 1 1200 0)"><path d="M517 303C513 272 526 250 545 250S577 272 573 303Z"/><g class="head"><circle cx="545" cy="240" r="17"/><path d="M529 235 530 214 543 224ZM561 235 560 214 547 224Z"/></g></g>
+      <g class="tail" fill="none" stroke="#17122f" stroke-width="6" stroke-linecap="round">
+        <path d="M565 298C588 304 600 298 600 289 574 270 572 247 587 247 596 247 600 254 600 260"/>
+        <path d="M635 298C612 304 600 298 600 289 626 270 628 247 613 247 604 247 600 254 600 260"/>
+      </g>
+    </g>
+  </g>
+  <g id="flowers" class="thing" role="button" aria-label="Sleeping flowers">
+    <path fill="transparent" d="M366 230H482V330H366Z"/>
+    <defs><g id="petals"><circle cy="-10" r="8.500"/><circle cx="9.500" cy="-3" r="8.500"/><circle cx="6" cy="8" r="8.500"/><circle cx="-6" cy="8" r="8.500"/><circle cx="-9.500" cy="-3" r="8.500"/><circle r="5.500" fill="#fff3e0"/></g></defs>
+    <g class="wig">
+      <path fill="none" stroke="#6fa08a" stroke-width="4" stroke-linecap="round" d="M394 316Q391 292 393 276M424 312Q426 280 424 258M455 308Q458 290 455 274M394 304Q382 300 380 290M425 298Q438 294 440 284M455 300Q466 297 468 288"/>
+      <path class="bud" fill="#ff9d97" d="M393 254Q404 268 393 279 382 268 393 254Z"/>
+      <path class="bud f2" fill="#ffd58a" d="M424 234Q437 250 424 262 411 250 424 234Z"/>
+      <path class="bud f3" fill="#f3b6d0" d="M455 252Q466 266 455 277 444 266 455 252Z"/>
+      <g transform="translate(393 268)"><use class="bloom" href="#petals" fill="#ff9d97"/></g>
+      <g transform="translate(424 248) scale(1.2)"><use class="bloom f2" href="#petals" fill="#ffc46b"/></g>
+      <g transform="translate(455 266)"><use class="bloom f3" href="#petals" fill="#f3b6d0"/></g>
+    </g>
+  </g>
+</svg>
+
+<button id="cloud" class="thing float" aria-label="A sleepy cloud"><svg viewBox="0 0 150 92" aria-hidden="true"><g class="wig">
+  <path fill="#f3dcea" d="M34 84A25 25 0 0 1 30 35 32 32 0 0 1 86 20 27 27 0 0 1 122 40 22 22 0 0 1 118 84Z"/>
+  <g fill="#ff9d97" opacity=".75"><ellipse cx="50" cy="63" rx="8" ry="5"/><ellipse cx="101" cy="63" rx="8" ry="5"/></g>
+  <g fill="none" stroke="#3b2747" stroke-width="3.500" stroke-linecap="round"><path class="slp" d="M54 53Q60 58 66 53M85 53Q91 58 97 53M72 63H79"/><path class="awk" d="M54 55Q60 48 66 55M85 55Q91 48 97 55M69 61Q75.500 70 82 61"/></g></g></svg></button>
+<button id="balloon" class="thing float" aria-label="A hot air balloon"><svg viewBox="0 0 104 150" aria-hidden="true"><g class="wig">
+  <path stroke="#ffeed6" stroke-width="2" d="M32 88 42 122M72 88 62 122"/>
+  <path fill="#e8787f" d="M52 4C82 4 100 26 100 50 100 72 82 86 74 98H30C22 86 4 72 4 50 4 26 22 4 52 4Z"/>
+  <path fill="#ffd9c2" d="M52 4C68 14 74 32 74 50S70 84 64 98H40C34 84 30 68 30 50S36 14 52 4Z"/>
+  <path fill="#e8787f" d="M52 68C36 56 36 42 44 41 49 40 52 44 52 47 52 44 55 40 60 41 68 42 68 56 52 68Z"/>
+  <path fill="#b9764f" d="M38 120H66L63 142Q52 146 41 142Z"/><path stroke="#ffd58a" stroke-width="4" stroke-linecap="round" d="M37 120H67"/></g></svg></button>
+
+<main id="scene">
+  <button id="moon" aria-label="The sleeping moon. Tap to wake it.">
+    <svg viewBox="0 0 300 300" aria-hidden="true">
+      <defs>
+        <radialGradient id="glow"><stop offset=".55" stop-color="#ffe3b0" stop-opacity=".38"/><stop offset="1" stop-color="#ffe3b0" stop-opacity="0"/></radialGradient>
+        <radialGradient id="face" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff8e8"/><stop offset=".7" stop-color="#ffe9c4"/><stop offset="1" stop-color="#f4c998"/></radialGradient>
+      </defs>
+      <circle cx="150" cy="165" r="185" fill="url(#glow)"/>
+      <circle cx="150" cy="165" r="112" fill="url(#face)"/>
+      <g fill="#f0c896" opacity=".55"><circle cx="78" cy="215" r="13"/><circle cx="101" cy="238" r="6"/><circle cx="222" cy="222" r="9"/><circle cx="232" cy="132" r="7"/></g>
+      <g class="blush" fill="#ff9d97"><ellipse cx="88" cy="192" rx="19" ry="11"/><ellipse cx="212" cy="192" rx="19" ry="11"/></g>
+      <g fill="none" stroke="#3b2747" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <g class="eyes-shut"><path d="M92 165Q108 179 124 165M176 165Q192 179 208 165"/></g>
+        <path class="mouth" d="M136 196Q143 205 150 196 157 205 164 196"/>
+        <path class="mouth-sad" d="M138 206Q150 194 162 206"/>
+        <path class="brows" d="M94 140 116 131M206 140 184 131"/>
+      </g>
+      <ellipse class="mouth-o" cx="150" cy="203" rx="9" ry="11" fill="#3b2747"/>
+      <g class="eyes-open"><g class="lids"><g id="look">
+        <ellipse cx="108" cy="165" rx="14" ry="17" fill="#3b2747"/><ellipse cx="192" cy="165" rx="14" ry="17" fill="#3b2747"/>
+        <g fill="#fff"><circle cx="113" cy="158" r="5.5"/><circle cx="197" cy="158" r="5.5"/><circle cx="103" cy="172" r="2.8"/><circle cx="187" cy="172" r="2.8"/></g>
+      </g></g></g>
+      <g class="cap">
+        <path fill="#e8787f" d="M53 112C74 40 142 4 206 24 250 38 272 76 268 128 262 122 254 116 245 114 190 78 110 78 53 112Z"/>
+        <g fill="#ffd9c2"><circle cx="112" cy="64" r="6"/><circle cx="154" cy="42" r="6"/><circle cx="194" cy="62" r="6"/><circle cx="234" cy="66" r="5"/></g>
+        <path fill="none" stroke="#fff3e0" stroke-width="21" stroke-linecap="round" d="M55 114C108 78 192 78 245 114"/>
+        <circle cx="268" cy="130" r="16" fill="#fff3e0"/>
+      </g>
+      <g class="zzz"><text x="246" y="70">z</text><text x="246" y="70">z</text><text x="246" y="70">z</text></g>
+    </svg>
+  </button>
+  <p id="say" aria-hidden="true"></p>
+  <p id="live" class="sr" aria-live="polite"></p>
+  <div id="next"></div>
+  <div id="count" role="img" aria-label="0 of 5 found"></div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="veil"></div>
+<script>
+(()=>{
+// ---------------- SETTINGS ----------------
+const HER_NAME='';                  // her name or nickname; '' to leave it out
+const NEXT_PAGE='convert.html';     // where the last button goes (will become page 2)
+const LINES=[                       // what the moon says, one tap at a time
+  {t:"mmh… five more minutes…",mood:'sleep'},
+  {t:HER_NAME?`oh! ${HER_NAME}, it's you!`:"oh! it's you!",mood:'wow',hop:1},
+  {t:"I practised my hello all day… and now I forgot it.",mood:'sad'},
+  {t:"someone who adores you asked me to make tonight pretty.",mood:'happy'},
+  {t:"so I hid five little surprises. want to find them?",mood:'happy',ask:1}
+];
+const SURPRISES={                   // what the moon says when she finds each one
+  cats:"those two? inseparable. like someone I know.",
+  house:"that light stays on for you. always.",
+  flowers:"they were waiting for you to bloom.",
+  cloud:"around you, even the clouds rain hearts.",
+  balloon:"room for exactly two. where shall we go?"
+};
+const ENDING="and the night is only just beginning.";
+// ------------------------------------------
+const $=id=>document.getElementById(id),body=document.body,moon=$('moon'),say=$('say'),live=$('live'),next=$('next');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=(f,ms)=>setTimeout(f,calm?Math.min(ms,1500):ms);
+let step=-1,timer=0,finish=null,mode='talk',found=new Set(),heartAt=0;
+
+function speak(text,then){
+  clearInterval(timer);next.replaceChildren();live.textContent=text;
+  const chars=[...text];let n=0;
+  // unseen letters keep their space, so the line never jumps while typing
+  const show=()=>{const rest=document.createElement('span');rest.style.opacity=0;rest.textContent=chars.slice(n).join('');say.replaceChildren(chars.slice(0,n).join(''),rest)};
+  finish=()=>{clearInterval(timer);finish=null;n=chars.length;show();then&&then()};
+  if(calm)return finish();
+  show();timer=setInterval(()=>{n++;show();if(n>=chars.length)finish()},38);
+}
+function button(label,fn,soft){const b=document.createElement('button');b.className='go'+(soft?' soft':'');b.textContent=label;
+  b.onclick=e=>{e.stopPropagation();fn()};next.append(b)}
+function more(){next.innerHTML='<svg class="more" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3 7.500 8 .7-6 5.300 1.800 7.900L12 18.200 5.200 22.400 7 14.500 1 9.200l8-.7z"/></svg>'}
+function mood(m){moon.dataset.mood=m;moon.classList.toggle('awake',m!=='sleep');if(m!=='sleep')moon.setAttribute('aria-label','The moon')}
+function hop(){moon.classList.remove('hop');void moon.offsetWidth;moon.classList.add('hop')}
+
+document.addEventListener('click',e=>{
+  if(mode==='hunt')return poke(e);
+  if(finish)return finish();
+  if(mode!=='talk')return;
+  const l=LINES[++step];mood(l.mood);if(l.hop)hop();
+  if(l.ask)mode='ask';
+  speak(l.t,l.ask?ask:more);
+});
+speak('psst… tap the moon');
+function ask(){button("yes, let's go!",hunt);button('say please first',please,true)}
+function please(){mood('sad');hop();speak('pretty, pretty please?',()=>{mood('happy');button('okay, okay, yes!',hunt)})}
+
+// ---------- the hunt ----------
+const things=Object.keys(SURPRISES).map($);
+things.forEach(el=>{el.tabIndex=-1;el.addEventListener('keydown',e=>{if(el.tagName!=='BUTTON'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})});
+function hunt(){
+  mode='hunt';body.classList.add('exploring');mood('happy');hop();things.forEach(el=>el.tabIndex=0);
+  $('count').innerHTML=things.map(()=>'<svg viewBox="0 0 24 24"><path d="M12 21C-3 11 2 3 7 3c3 0 5 2 5 4 0-2 2-4 5-4 5 0 10 8-5 18z"/></svg>').join('');
+  speak('yay! tap anything that looks curious.');
+}
+function poke(e){
+  const el=e.target.closest('.thing');
+  if(el){
+    const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,16);
+    if(found.size===things.length)return;
+    speak(SURPRISES[el.id]);mood('happy');
+    if(!found.has(el.id)){found.add(el.id);el.classList.add('got');hop();
+      $('count').children[found.size-1].classList.add('on');$('count').setAttribute('aria-label',`${found.size} of ${things.length} found`);
+      if(found.size===things.length)wait(all,4600)}
+  }else if(e.target.closest('#moon')){hop();const r=moon.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,8);if(found.size<things.length){mood('wow');speak('hehe, that tickles!',()=>mood('happy'))}}
+  else if(e.clientY<h*.72){planted.push({x:e.clientX/w,y:e.clientY/h,t:clock()});if(planted.length>60)planted.shift()}   // tap the sky: a new star
+}
+function all(){
+  mode='end';mood('wow');hop();
+  speak('you found every single one!',()=>wait(()=>{
+    body.classList.remove('exploring');body.classList.add('found');moon.tabIndex=-1;things.forEach(el=>el.tabIndex=-1);say.textContent='';heartAt=performance.now();
+    wait(()=>speak(ENDING,()=>button('show me more',leave)),4200);
+  },1500));
+}
+function leave(){body.classList.add('leaving');wait(()=>location.href=NEXT_PAGE,1100)}
+addEventListener('pageshow',()=>body.classList.remove('leaving'));
+
+// the moon looks wherever her finger goes
+addEventListener('pointermove',e=>{const r=moon.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,d=Math.hypot(dx,dy)||1,m=Math.min(6,d/30);
+  $('look').setAttribute('transform',`translate(${dx/d*m} ${dy/d*m})`)});
+
+// ---------- stars, fireflies, hearts ----------
+const cv=$('stars'),c=cv.getContext('2d'),fv=$('fx'),f=fv.getContext('2d'),HEART=30,clock=()=>performance.now()/1000;
+const stars=Array.from({length:170},(_,i)=>({x:Math.random(),y:Math.pow(Math.random(),1.25)*.7,r:i<HEART?1.7:.5+Math.random()*1.1,p:Math.random()*6.3,s:.6+Math.random()*1.5}));
+const flies=Array.from({length:13},()=>({x:Math.random(),y:.72+Math.random()*.24,p:Math.random()*6.3,s:.4+Math.random()*.5}));
+const planted=[],INKS=['#ff9d97','#ffd58a','#f3b6d0','#ffeed6'];
+let w,h,hearts=[],last=0,puff=0;
+function size(){w=innerWidth;h=body.clientHeight;const d=Math.min(devicePixelRatio||1,2.5);for(const[v,x]of[[cv,c],[fv,f]]){v.width=w*d;v.height=h*d;x.setTransform(d,0,0,d,0,0)}}
+addEventListener('resize',size);size();
+const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,clamp=u=>Math.max(0,Math.min(1,u));
+function sparkle(x,y,r){c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*.28:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill()}
+function addHeart(x,y,vx,vy,g,s,life){hearts.push({x,y,vx,vy,g,s,life,age:0,ink:INKS[Math.floor(Math.random()*4)],p:Math.random()*6.3})}
+function burst(x,y,n){if(calm)n=0;for(let i=0;i<n;i++){const a=Math.random()*6.3,q=40+Math.random()*110;addHeart(x,y,Math.cos(a)*q,Math.sin(a)*q-70,60,5+Math.random()*7,1.3+Math.random()*.8)}if(hearts.length>240)hearts.splice(0,hearts.length-240)}
+function drawFx(t,dt){
+  f.clearRect(0,0,w,h);
+  for(const b of flies){const x=(b.x+.03*Math.sin(t*b.s+b.p))*w,y=(b.y+.018*Math.sin(t*b.s*1.7+b.p))*h,a=.5+.5*Math.sin(t*b.s*2.6+b.p);
+    f.fillStyle='#ffe08a';f.globalAlpha=a*.2;f.beginPath();f.arc(x,y,7,0,6.3);f.fill();f.globalAlpha=a*.95;f.beginPath();f.arc(x,y,1.9,0,6.3);f.fill()}
+  // once found, the chimney puffs hearts and the cloud rains them
+  if(!calm&&!heartAt&&(puff+=dt)>.55){puff=0;
+    if(found.has('house')){const r=$('chimney').getBoundingClientRect();addHeart(r.left+r.width/2,r.top,5,-24,-3,4,2.6)}
+    if(found.has('cloud')){const r=$('cloud').getBoundingClientRect();addHeart(r.left+r.width*(.25+.5*Math.random()),r.bottom,0,26,25,4,1.7)}}
+  hearts=hearts.filter(p=>(p.age+=dt)<p.life);
+  for(const p of hearts){p.vy+=p.g*dt;p.x+=(p.vx+10*Math.sin(p.age*3+p.p))*dt;p.y+=p.vy*dt;const s=p.s*Math.min(1,p.age*8),{x,y}=p;
+    f.globalAlpha=Math.min(1,(p.life-p.age)*2);f.fillStyle=p.ink;f.beginPath();f.moveTo(x,y+s);f.bezierCurveTo(x-s*1.8,y-s*.3,x-s*.8,y-s*1.4,x,y-s*.5);f.bezierCurveTo(x+s*.8,y-s*1.4,x+s*1.8,y-s*.3,x,y+s);f.fill()}
+  f.globalAlpha=1}
+function draw(now){
+  const T=now/1000,t=calm?2:T,dt=Math.min(.05,T-last);last=T;drawFx(t,dt);
+  const ht=heartAt?(calm?99:(now-heartAt)/1000):0;c.clearRect(0,0,w,h);
+  const m=moon.offsetTop+moon.offsetHeight/2,S=Math.min(w*.36,moon.offsetHeight*.52)/16,pts=[];
+  stars.forEach((s,i)=>{let x=s.x*w,y=s.y*h,r=s.r,a=.45+.5*Math.sin(t*s.s+s.p);
+    if(ht&&i<HEART){const q=i/HEART*6.2832,u=ease(clamp((ht-.6-i*.03)/1.6)),tx=w/2+16*Math.sin(q)**3*S,ty=m-(13*Math.cos(q)-5*Math.cos(2*q)-2*Math.cos(3*q)-Math.cos(4*q))*S;
+      x+=(tx-x)*u;y+=(ty-y)*u;a+=(.95-a)*u;r+=2.6*u;pts.push([x,y])}
+    c.globalAlpha=Math.max(.08,a);c.fillStyle=i%5?'#fff4e0':'#ffd58a';
+    if(r>1.6)sparkle(x,y,r*2);else{c.beginPath();c.arc(x,y,r,0,6.3);c.fill()}});
+  for(const p of planted){const u=clamp((T-p.t)/.5);c.globalAlpha=.75+.25*Math.sin(t*2+p.x*9);c.fillStyle='#ffd58a';sparkle(p.x*w,p.y*h,u*(7+9*(1-u)))}
+  if(ht>2.6){const n=clamp((ht-2.6)/1.2)*HEART;c.globalAlpha=.55;c.strokeStyle='#ffd58a';c.lineWidth=1.3;c.beginPath();
+    for(let i=0;i<=n;i++){const p=pts[i%HEART];i?c.lineTo(...p):c.moveTo(...p)}c.stroke();
+    // a few words written inside the heart
+    c.globalAlpha=clamp((ht-3.4)/1);c.fillStyle='#ffeed6';c.textAlign='center';c.textBaseline='middle';c.shadowColor='#ffb98a';c.shadowBlur=18;
+    c.font=`700 ${S*5.4}px Gaegu,cursive`;c.fillText('all for',w/2,m-1.6*S,S*22);c.fillText(HER_NAME||'you',w/2,m+3.6*S,S*16);c.shadowBlur=0}
+  // a shooting star now and then
+  const k=(t%9)/.9;if(!calm&&k<1&&t>5){const sx=w*(.95-.55*k),sy=h*(.06+.16*k),g=c.createLinearGradient(sx,sy,sx+90,sy-26);g.addColorStop(0,'#fff4e0');g.addColorStop(1,'#fff4e000');c.globalAlpha=Math.sin(k*Math.PI);c.strokeStyle=g;c.lineWidth=2;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+90,sy-26);c.stroke()}
+  c.globalAlpha=1;requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+})();
+</script>
+</body></html>
