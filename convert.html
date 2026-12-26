@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050514">
+<title>ASCII Eyes</title>
+<style>
+html,body{margin:0;height:100%;background:#050514}
+body{display:flex;justify-content:center;align-items:center;min-height:100vh;min-height:100dvh;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#ascii-eyes{display:block;width:100%;max-width:800px;height:auto;touch-action:manipulation}
+</style></head>
+<body>
+<canvas id="ascii-eyes"></canvas>
+<script src="her_eyes_video.js"></script>
+<script>
+(()=>{
+// ---------------- SETTINGS ----------------
+const MSG='I LOVE YOU ';                 // the letters everything is made of
+const W=800,COLS=110,CW=W/COLS,CH=12,FS=11;  // canvas width, characters per row, cell size, font size
+const CROP=[20,0,384,300];               // x0,y0,x1,y1 in video pixels (her face and smile)
+const SKIP=.12;                          // seconds to skip (the clip opens with a different shot)
+const GAMMA=1.3,SHARP=1.4,FEATHER=.06;   // contrast, sharpening, soft edges
+const UNDER=.5;                          // the real picture behind the letters (higher = her eyes show more)
+const HUE=1.15;                          // letter colour brightness (1 = the video's own colours)
+const INTRO_TEXT='Every letter here is for you ❤️';   // the opening line
+const TITLE=3.0;                         // seconds of the opening line before the words arrive
+const FLY_SPREAD=1.6,FLY_TIME=1.6;       // words keep arriving for this long; each flight takes this long
+const SWIRL=1.6,SPIN=1.9;                // spiral: extra seconds after the last word lands, speed
+const COLLAPSE=1.1,EXPLODE=1.9;          // collapse to a ball, burst into her face
+const CAPTION='Every letter here is for you ❤️';  // line under the video, '' for none
+const BG='#050514',BG_RGB='5,5,20',INK='#f0dccd',SWIRL_INK='#f3c6a2';
+const FONT='Menlo,Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace';
+// ------------------------------------------
+
+const cv=document.getElementById('ascii-eyes'),ctx=cv.getContext('2d');
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u;
+const easeIn=u=>u*u*u,easeOut=u=>1-Math.pow(1-u,3),ramp=(t,a,b)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const[cx0,cy0,cx1,cy1]=CROP;
+const ROWS=Math.round(COLS*(cy1-cy0)/(cx1-cx0)*CW/CH),ART_H=ROWS*CH,H=ART_H+(CAPTION?64:0),CX=W/2,CY=ART_H/2;
+const F0=TITLE,FLY_END=F0+FLY_SPREAD+FLY_TIME,SQ=.82;
+
+// ---------- particles: one per letter of the grid ----------
+const uniq=[...new Set(MSG.replace(/ /g,''))],POS=Object.fromEntries(uniq.map((c,i)=>[c,i]));
+const cells=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const L=MSG[(c+r*4)%MSG.length];if(L!==' ')cells.push({i:r*COLS+c,g:POS[L],x:c*CW+CW/2,y:r*CH+CH/2})}
+const N=cells.length,R=rng(11),RMAX=Math.min(W,ART_H)*.62;
+// group the letters into whole "I LOVE YOU" phrases that fly in together from every direction
+const PHRASE=MSG.trim(),SLOTS=[...PHRASE].map((c,s)=>[c,s]).filter(([c])=>c!==' '),MID=(PHRASE.length-1)/2;
+const pools=uniq.map(()=>[]);cells.forEach((c,j)=>pools[c.g].push(j));
+pools.forEach(a=>{for(let i=a.length-1;i>0;i--){const k=Math.floor(R()*(i+1));[a[i],a[k]]=[a[k],a[i]]}});
+const groups=[];
+for(;;){const need={};SLOTS.forEach(([c])=>need[c]=(need[c]||0)+1);if(Object.keys(need).some(c=>pools[POS[c]].length<need[c]))break;
+  groups.push(SLOTS.map(([c,s])=>({j:pools[POS[c]].pop(),s})))}
+pools.forEach(a=>a.forEach(j=>groups.push([{j,s:MID}])));
+const P=new Array(N);
+for(const grp of groups){
+  const phi=R()*6.283,ra=RMAX*Math.sqrt(.03+.97*R()),D=640+180*R(),d=FLY_SPREAD*Math.pow(R(),.6),ax=ra*Math.cos(phi),ay=ra*Math.sin(phi)*SQ;
+  for(const{j,s}of grp){const ox=(s-MID)*CW*1.15,x=ax+ox,y=ay/SQ,r0=Math.hypot(x,y);
+    P[j]={r0,th:Math.atan2(y,x),w:SPIN*(2.4*70/(r0+70)+.25),arr:F0+d+FLY_TIME,d:F0+d,
+      sx:CX+D*Math.cos(phi)+ox*2,sy:CY+D*Math.sin(phi)+(R()-.5)*2,
+      rb:6+34*Math.sqrt(R()),ed:R()*.38,curl:(R()-.5)*90,tw:R()*6.283,a:.4+.5*R()}}}
+
+// ---------- canvas sizing (sharp on Retina screens like the iPhone) ----------
+let k=1,mask,mx,atlas,atlasB,GW=Math.ceil(CW)+6,GH=CH+6;
+const hueC=document.createElement('canvas'),hx=hueC.getContext('2d');hueC.width=COLS;hueC.height=ROWS;
+const undC=document.createElement('canvas'),ux=undC.getContext('2d');undC.width=COLS*2;undC.height=ROWS*2;
+function makeAtlas(c,s){c.width=Math.ceil(GW*uniq.length*k*s);c.height=Math.ceil(GH*k*s);
+  const ax=c.getContext('2d');ax.clearRect(0,0,c.width,c.height);ax.font=`bold ${FS*k*s}px ${FONT}`;ax.fillStyle='#fff';ax.textAlign='center';ax.textBaseline='middle';
+  uniq.forEach((ch,i)=>ax.fillText(ch,(i*GW+GW/2)*k*s,(GH/2+.5)*k*s))}
+function size(){
+  const css=cv.getBoundingClientRect().width||Math.min(W,innerWidth);
+  k=clamp(css*(window.devicePixelRatio||1)/W,1,2.5);
+  cv.width=Math.round(W*k);cv.height=Math.round(H*k);ctx.setTransform(k,0,0,k,0,0);
+  mask=mask||document.createElement('canvas');mask.width=Math.round(W*k);mask.height=Math.round(ART_H*k);mx=mask.getContext('2d');mx.setTransform(k,0,0,k,0,0);
+  makeAtlas(atlas=atlas||document.createElement('canvas'),1);makeAtlas(atlasB=atlasB||document.createElement('canvas'),2);   // big one for the flying words
+}
+function glyph(g,x,y,s){
+  if(s>1.02)mx.drawImage(atlasB,g*GW*k*2,0,GW*k*2,GH*k*2,x-GW*s/2,y-GH*s/2,GW*s,GH*s);
+  else mx.drawImage(atlas,g*GW*k,0,GW*k,GH*k,x-GW/2,y-GH/2,GW,GH)}
+size();let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(size,150)});
+
+// ---------- read the video: play it once (muted, inline) and keep every frame ----------
+let frames=[],seq=[],FPS=30,readyAt=Infinity,needTap=false,T0=performance.now();
+function b64ToBlobUrl(d){const b=atob(d.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type:'video/mp4'}))}
+const v=document.createElement('video');
+v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';
+v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';   // iOS decodes more reliably when it's in the page
+document.body.appendChild(v);v.src=b64ToBlobUrl(HER_VIDEO);
+const small=document.createElement('canvas');small.width=COLS;small.height=ROWS;const sx=small.getContext('2d',{willReadFrequently:true});
+const big=document.createElement('canvas');big.width=COLS*2;big.height=ROWS*2;const bx=big.getContext('2d',{willReadFrequently:true});
+const raw=[],rawU=[];let lastT=-1,done=false;
+function grab(t){if(done||t<SKIP||t===lastT||!v.videoWidth)return;lastT=t;
+  sx.drawImage(v,cx0,cy0,cx1-cx0,cy1-cy0,0,0,COLS,ROWS);raw.push(sx.getImageData(0,0,COLS,ROWS).data);
+  bx.drawImage(v,cx0,cy0,cx1-cx0,cy1-cy0,0,0,COLS*2,ROWS*2);rawU.push(bx.getImageData(0,0,COLS*2,ROWS*2))}
+const rvfc='requestVideoFrameCallback' in HTMLVideoElement.prototype;
+function watch(){if(done)return;if(rvfc)v.requestVideoFrameCallback((_,m)=>{grab(m.mediaTime);watch()});else requestAnimationFrame(()=>{grab(v.currentTime);watch()})}
+function start(){v.play().then(()=>{needTap=false;watch()}).catch(()=>{needTap=true})}
+v.addEventListener('ended',()=>{grab(v.currentTime);if(!done&&raw.length>5){done=true;build()}else if(!done){v.currentTime=0;start()}});
+cv.addEventListener('click',()=>{if(needTap)start()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!done&&v.paused)start()});
+start();
+
+function build(){
+  FPS=raw.length/Math.max(.5,v.duration-SKIP);
+  // one fixed contrast range for the whole video
+  const sample=[];raw.forEach(d=>{for(let p=0;p<d.length;p+=28)sample.push(.299*d[p]+.587*d[p+1]+.114*d[p+2])});
+  sample.sort((a,b)=>a-b);const lo=sample[Math.floor(sample.length*.02)],hi=sample[Math.floor(sample.length*.98)];
+  const edgeAt=(fx,fy)=>{const e=clamp(Math.min(Math.min(fx,1-fx)/FEATHER,Math.min(fy,1-fy)/(FEATHER*1.5)));return e*e*(3-2*e)};
+  const edge=new Float32Array(COLS*ROWS),edge2=new Float32Array(COLS*ROWS*4);
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)edge[r*COLS+c]=edgeAt((c+.5)/COLS,(r+.5)/ROWS);
+  for(let r=0;r<ROWS*2;r++)for(let c=0;c<COLS*2;c++)edge2[r*COLS*2+c]=edgeAt((c+.5)/(COLS*2),(r+.5)/(ROWS*2));
+  const blur=(L,rad)=>{const T=new Float32Array(L.length),O=new Float32Array(L.length);
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){let s=0,n=0;for(let j=-rad;j<=rad;j++){const x=c+j;if(x>=0&&x<COLS){s+=L[r*COLS+x];n++}}T[r*COLS+c]=s/n}
+    const rv=Math.max(1,Math.round(rad*CW/CH));
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){let s=0,n=0;for(let j=-rv;j<=rv;j++){const y=r+j;if(y>=0&&y<ROWS){s+=T[y*COLS+c];n++}}O[r*COLS+c]=s/n}return O};
+  frames=raw.map((d,fi)=>{
+    const L=new Float32Array(COLS*ROWS);for(let i=0;i<L.length;i++){const p=i*4;L[i]=.299*d[p]+.587*d[p+1]+.114*d[p+2]}
+    const B=blur(L,3),alpha=new Float32Array(N),val=new Float32Array(COLS*ROWS);
+    for(let i=0;i<COLS*ROWS;i++){const p=i*4,l=L[i]+SHARP*(L[i]-B[i]);val[i]=Math.pow(clamp((l-lo)/Math.max(hi-lo,1)),GAMMA)*edge[i];
+      d[p]*=HUE;d[p+1]*=HUE;d[p+2]*=HUE;d[p+3]=255}
+    const und=rawU[fi],u=und.data;for(let i=0;i<edge2.length;i++)u[i*4+3]=255*edge2[i];
+    // letter strength: bright skin = clear letters, dark eyes/hair = faint letters so the eyes show through
+    for(let j=0;j<N;j++){const x=val[cells[j].i];alpha[j]=x<.02?0:.06+.8*Math.pow(x,1.15)}
+    return{alpha,hue:new ImageData(d,COLS,ROWS),und}});
+  seq=frames.map((_,i)=>i).concat(frames.map((_,i)=>i).slice(1,-1).reverse());   // forward then back: no jump
+  raw.length=0;rawU.length=0;v.removeAttribute('src');v.load();v.remove();
+  readyAt=(performance.now()-T0)/1000;
+}
+
+// ---------- drawing ----------
+function colourise(fr,mix){
+  mx.globalAlpha=1;mx.globalCompositeOperation='source-in';mx.fillStyle=mix<1?SWIRL_INK:INK;mx.fillRect(0,0,W,ART_H);
+  if(fr&&mix>0){mx.globalCompositeOperation='source-atop';mx.globalAlpha=mix;hx.putImageData(fr.hue,0,0);mx.imageSmoothingEnabled=false;mx.drawImage(hueC,0,0,W,ART_H)}
+  mx.globalAlpha=1;mx.globalCompositeOperation='source-over';
+}
+function underlay(fr,a){if(a<=0)return;ux.putImageData(fr.und,0,0);ctx.save();ctx.globalAlpha=a;ctx.imageSmoothingEnabled=true;ctx.drawImage(undC,0,0,W,ART_H);ctx.restore()}
+
+function title(t){   // the opening line types itself, glows, then fades as the words arrive
+  const a=ramp(t,.1,.5)*(1-ramp(t,TITLE-.5,TITLE+.4));if(a<=0)return;
+  const chars=INTRO_TEXT.match(/.\uFE0F?/gu),n=Math.floor(chars.length*clamp((t-.3)/1.5)),shown=chars.slice(0,n).join('');   // whole characters, so the heart never splits
+  ctx.save();ctx.globalAlpha=a;ctx.font=`30px ${FONT}`;ctx.textBaseline='middle';ctx.fillStyle=INK;ctx.shadowColor=SWIRL_INK;ctx.shadowBlur=16;
+  const x=(W-ctx.measureText(INTRO_TEXT).width)/2;ctx.fillText(shown,x,CY);
+  if(n<chars.length||Math.floor(t*2.4)%2===0)ctx.fillRect(x+ctx.measureText(shown).width+3,CY-15,14,30);
+  ctx.restore()}
+
+function drawIntro(t){
+  const tc=Math.max(FLY_END+SWIRL,readyAt),te=tc+COLLAPSE,f0=frames[0];
+  const exploding=t>te,ue=clamp((t-te)/EXPLODE);
+  // trails make the words leave streaks and the spiral look like rings of light
+  ctx.fillStyle=`rgba(${BG_RGB},${exploding?lerp(.35,1,ue):.22})`;ctx.fillRect(0,0,W,H);
+  title(t);
+  mx.globalCompositeOperation='source-over';mx.clearRect(0,0,W,ART_H);
+  for(let j=0;j<N;j++){const p=P[j];if(t<p.d)continue;
+    let x,y,s=1,a=p.a*(.7+.3*Math.sin(t*3+p.tw));
+    if(t<=tc){const th=p.th+p.w*(t-p.arr);x=CX+p.r0*Math.cos(th);y=CY+p.r0*Math.sin(th)*SQ;
+      if(t<p.arr){const e=easeOut((t-p.d)/FLY_TIME);x=lerp(p.sx,x,e);y=lerp(p.sy,y,e);s=lerp(2,1,e);a=lerp(.95,a,e)}}
+    else{const uc=clamp((t-tc)/COLLAPSE),thc=p.th+p.w*(tc-p.arr)+p.w*(Math.min(t,te)-tc)*(1+2*uc),rc=lerp(p.r0,p.rb,easeIn(uc));
+      x=CX+rc*Math.cos(thc);y=CY+rc*Math.sin(thc)*lerp(SQ,1,uc);
+      if(exploding){const e=easeOut(clamp((ue-p.ed)/(1-.38))),tx=cells[j].x,ty=cells[j].y,dx=tx-x,dy=ty-y,len=Math.hypot(dx,dy)||1,c=Math.sin(Math.PI*e)*p.curl;
+        x=lerp(x,tx,e)-dy/len*c;y=lerp(y,ty,e)+dx/len*c;a=lerp(a,f0.alpha[j],e)}}
+    if(a>.01){mx.globalAlpha=a;glyph(cells[j].g,x,y,s)}}
+  colourise(f0,exploding?ramp(ue,.25,.9):0);
+  if(exploding)underlay(f0,UNDER*ramp(ue,.55,1));
+  ctx.drawImage(mask,0,0,W,ART_H);
+  if(needTap){ctx.fillStyle=INK;ctx.font=`16px ${FONT}`;ctx.textAlign='center';ctx.fillText('tap to begin',CX,H-24);ctx.textAlign='left'}
+}
+
+function drawPlay(t){
+  const fr=frames[seq[Math.floor(t*FPS)%seq.length]];
+  ctx.fillStyle=BG;ctx.fillRect(0,0,W,H);underlay(fr,UNDER);
+  mx.globalCompositeOperation='source-over';mx.clearRect(0,0,W,ART_H);
+  for(let j=0;j<N;j++){const a=fr.alpha[j];if(a>0){mx.globalAlpha=a;glyph(cells[j].g,cells[j].x,cells[j].y,1)}}
+  colourise(fr,1);ctx.drawImage(mask,0,0,W,ART_H);
+  // caption types itself in after the intro
+  if(CAPTION&&t>.4){ctx.font=`18px ${FONT}`;ctx.textBaseline='middle';ctx.fillStyle=INK;
+    const chars=CAPTION.match(/.\uFE0F?/gu),n=Math.floor(chars.length*clamp((t-.4)/1.6)),shown=chars.slice(0,n).join(''),x=(W-ctx.measureText(CAPTION).width)/2,y=ART_H+32;
+    ctx.fillText(shown,x,y);if(n<chars.length||Math.floor(t*2.4)%2===0)ctx.fillRect(x+ctx.measureText(shown).width+2,y-9,9,18)}
+}
+
+ctx.fillStyle=BG;ctx.fillRect(0,0,W,H);
+(function loop(now){requestAnimationFrame(loop);
+  const t=Math.max(0,(now-T0)/1000),end=Math.max(FLY_END+SWIRL,readyAt)+COLLAPSE+EXPLODE;
+  if(!frames.length||t<end)drawIntro(t);else drawPlay(t-end);
+})(performance.now());
+})();
+</script>
+</body></html>
