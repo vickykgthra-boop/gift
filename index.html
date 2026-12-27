@@ -326,7 +326,7 @@ main{pointer-events:none}main>*{pointer-events:auto}#say,#count{pointer-events:n
 <script>
 (()=>{
 // ---------------- SETTINGS ----------------
-const HER_NAME='Titli\u00a0🦋';                  // her name or nickname; '' to leave it out
+const HER_NAME='Titli\u00a0🦋';                  // her name, shown once: inside the star heart
 const NEXT_PAGE='story.html';       // page 2: our stages of love (then convert.html)
 const XMAS={                        // the Christmas opening, before the moon
   title:'Merry Christmas',
@@ -339,7 +339,7 @@ const XMAS={                        // the Christmas opening, before the moon
 const SHOW_SKIP=true;               // the skip button, for checking page 2. set to false before gifting
 const LINES=[                       // what the moon says, one tap at a time
   {t:"mmh… five more minutes…",mood:'sleep'},
-  {t:HER_NAME?`oh! ${HER_NAME}, it's you!`:"oh! it's you!",mood:'wow',hop:1},
+  {t:"oh! it's you!",mood:'wow',hop:1},
   {t:"I practised my hello all day… and now I forgot it.",mood:'sad'},
   {t:"and it's your very first christmas together!",mood:'wow',hop:1},
   {t:"someone who adores you asked me to make tonight pretty.",mood:'happy'},
@@ -605,7 +605,7 @@ function afterRip(){
   if(xstage!=='rip')return;
   xstage='show';paper.remove();tug.remove();sheets=[];scraps=[];cls.add('titled');
   const[x,y]=mid(document.querySelector('.topstar'));twinkles(x,y,34,190);
-  wait(()=>hint(HER_NAME?`${XMAS.first}, ${HER_NAME}`:XMAS.first),1300);
+  wait(()=>hint(XMAS.first),1300);
   wait(()=>hint(XMAS.look),4700);
   wait(()=>{cls.add('fly');flying=true},5300);
   wait(()=>cls.add('drop'),8200);
