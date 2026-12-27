@@ -51,6 +51,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
 #open .urdu{font-size:min(7vh,10vw,66px);white-space:nowrap}#open p{margin:0;font-weight:700;font-size:clamp(25px,3.9vh,38px);line-height:1.2;max-width:17em;text-wrap:balance}
 
 #open>*{animation:rise 1.3s both}#open>:nth-child(2){animation-delay:.8s}#open>:nth-child(3){animation-delay:1.8s}#open>:nth-child(4){animation-delay:2.9s}#open>:nth-child(5){animation-delay:3.4s}
+#skip{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));z-index:4;font:700 17px/1 Gaegu,cursive;color:var(--cream);background:#1c1743d9;border:1.5px solid #8d79ad;border-radius:99px;padding:10px 15px 11px;min-height:44px;cursor:pointer}#skip[hidden]{display:none}
 .veil{position:absolute;inset:0;background:#050514;opacity:0;pointer-events:none;transition:opacity 1.5s;z-index:5}.leaving .veil{opacity:1}
 .teddies{animation:breathe 5s ease-in-out infinite;transform-origin:200px 285px}@keyframes breathe{50%{transform:scale(1.012,1.02)}}
 .glint{opacity:0;transition:opacity 1.2s}.l3 .glint{opacity:1}.glint path{animation:glint 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes glint{50%{transform:scale(.45);opacity:.5}}
@@ -66,11 +67,13 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
 <canvas id="fx" aria-hidden="true"></canvas>
 <main id="strip"></main>
 <nav id="beads" aria-label="The stages" style="opacity:0"></nav>
+<button id="skip" hidden>skip to the letter</button>
 <div class="veil"></div>
 <script>
 (()=>{
 // ---------------- SETTINGS ----------------
-const NEXT_PAGE='convert.html';                       // the surprise at the end
+const NEXT_PAGE='letter.html';                        // the question and the two recordings, then her eyes
+const SHOW_SKIP=true;                                 // the skip button, for checking. set to false before gifting
 const OPENING={urdu:'عشق کے مقام',line:'they say love comes in stages.',line2:'I went through them with you.',go:'begin'};
 const TO_MOMENT='our moment';        // button from the meaning to the story
 const STAGES=[   // meaning + ours come first, then each line appears on its own; next is the button
@@ -113,7 +116,7 @@ const STAGES=[   // meaning + ours come first, then each line appears on its own
   {urdu:'موت',name:'Maut',means:'the end of “me”',
    meaning:"death, but not of a person. the “I” inside you ends, and only love is left.",
    ours:"after everything we've lived, my life doesn't feel like only mine any more.",
-   next:"show me what's missing",lines:[
+   next:'and then…',lines:[
     "I lost a word with two letters, and found another one with two letters.",
     "the one I lost was *me*. the one I found is *us*.",
     "and our story isn't complete yet. one thing is missing… you will see it ahead."]}
@@ -173,6 +176,7 @@ function explain(s,st,i){   // first: what the word means, and what it means for
 function moment(s,st,i){     // then: the moment itself
   photos.classList.remove('swap');tell(s,st.lines.map(rich),st.next,()=>i<6?go(i+1):leave(),900,k=>{s.classList.add('l'+k);cue(i,k)});
 }
+const skip=$('skip');skip.hidden=!SHOW_SKIP;skip.onclick=e=>{e.stopPropagation();leave()};
 function leave(){body.classList.add('leaving');setTimeout(()=>location.href=NEXT_PAGE,1700)}
 addEventListener('pageshow',()=>body.classList.remove('leaving'));
 scenes[0].querySelector('.go').onclick=e=>{e.stopPropagation();go(1)};

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120d26">
+<title>A letter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#ffeed6;--gold:#ffd58a;--ink:#17122f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#120d26}
+body{position:relative;height:100vh;height:100dvh;overflow:hidden;color:var(--cream);font-family:Gaegu,"Comic Sans MS","Chalkboard SE",cursive;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bg,#fx{position:absolute;inset:0;width:100%;height:100%}.bg{opacity:0;transition:opacity 1.8s}#fx{pointer-events:none}
+#bgAsk{background:linear-gradient(#070718,#1b1640 60%,#3a2656)}
+#bgA{background:radial-gradient(ellipse at 50% 42%,#6d4450 0%,#3d2842 45%,#1c142c 100%)}
+#bgB{background:linear-gradient(#0a0d2b 0%,#232a62 34%,#6a5a94 58%,#d59aa0 66%,#40487f 66.200%,#1d2454 82%,#0e1236 100%)}
+.ask #bgAsk,.a #bgA,.b #bgB{opacity:1}
+section{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s;display:flex;flex-direction:column;align-items:center;
+  padding:max(3vh,env(safe-area-inset-top)) 20px max(3vh,env(safe-area-inset-bottom))}
+.ask #ask,.a #A,.b #B{opacity:1;visibility:visible;transition:opacity 1.4s .5s}
+.go{font:700 22px/1 Gaegu,"Comic Sans MS",cursive;cursor:pointer;border-radius:99px;padding:12px 28px 13px;min-height:50px;border:2px solid var(--gold);background:var(--gold);color:var(--ink)}
+.go.soft{background:#1c1743;color:var(--cream);border-color:#8d79ad}
+button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
+.bear{display:block;overflow:visible}
+/* the question */
+#ask{justify-content:center;gap:3.4vh;text-align:center}
+#ask .bear{height:min(30vh,250px);animation:nod 4.5s ease-in-out infinite;transform-origin:50% 95%}@keyframes nod{50%{transform:rotate(2.5deg)}}
+#ask h1{margin:0;font-size:clamp(27px,4.3vh,42px);line-height:1.2;max-width:15em;text-wrap:balance}
+.pick{display:flex;gap:26px;align-items:center;justify-content:center;min-height:56px}.pick .go{min-width:104px}
+#no{transition:transform .38s cubic-bezier(.2,1.3,.4,1);touch-action:none;position:relative;z-index:3}
+/* the letter by the window */
+.room{position:relative;flex:none;width:min(100%,60vh,620px);aspect-ratio:400/300}
+.room>*{position:absolute}.room>svg:first-child{inset:0;width:100%;height:100%;overflow:visible}
+.duo{left:1%;bottom:4%;width:68%;animation:listen 6s ease-in-out infinite;transform-origin:50% 100%}@keyframes listen{50%{transform:rotate(1.1deg)}}
+.gram{right:-1%;bottom:7%;width:35%;overflow:visible}
+.disc{transform-box:fill-box;transform-origin:center;animation:spin 3.2s linear infinite;animation-play-state:paused}.playing .disc{animation-play-state:running}@keyframes spin{to{transform:rotate(360deg)}}
+.horn{transform-origin:112px 122px;animation:puff .9s ease-in-out infinite;animation-play-state:paused}.playing .horn{animation-play-state:running}@keyframes puff{50%{transform:scale(1.022)}}
+.flake{animation:fall linear infinite}@keyframes fall{from{transform:translateY(-12px)}to{transform:translateY(160px)}}
+.lamp{animation:lamp 3.4s ease-in-out infinite}.lamp:nth-child(2n){animation-delay:-1.6s}@keyframes lamp{50%{opacity:.45}}
+.paper{position:relative;flex:1 1 0;min-height:0;max-height:300px;width:min(100%,560px);margin:1.5vh 0 1.8vh;background:#fbf3e2;color:#43353f;border-radius:5px;transform:rotate(-.7deg);box-shadow:0 14px 34px #0007;
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:22px 24px}
+.paper::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:23px;margin-left:-46px;background:#e8a7a0cc;transform:rotate(1.6deg);border-radius:2px}
+.sub{margin:0;font-weight:700;font-size:clamp(23px,3.5vh,33px);line-height:1.26;text-wrap:balance;transition:opacity .3s}
+.sub span{opacity:0;transition:opacity .28s}.sub span.on{opacity:1}.sub.out{opacity:0}
+#A{justify-content:center}
+/* the lake */
+#B{padding-top:max(9vh,env(safe-area-inset-top))}
+#B .sub{min-height:5.2em;max-width:17em;display:block;text-align:center;font-size:clamp(27px,4.3vh,42px);text-shadow:0 2px 16px #0b0a26,0 0 4px #0b0a2699}
+.boat{position:absolute;left:50%;top:72%;width:min(41vw,25vh,220px);will-change:transform;transition:transform 7.5s cubic-bezier(.45,0,.2,1)}
+.boat>div{transform:translate(-50%,-68%);animation:rock 4.6s ease-in-out infinite}.boat.two>div{animation-delay:-2.1s}
+@keyframes rock{0%,100%{transform:translate(-50%,-68%) rotate(-1.8deg)}50%{transform:translate(-50%,-65%) rotate(1.8deg)}}
+.boat svg{display:block;width:100%;overflow:visible}
+.boat.one{transform:translateX(calc(-1*min(29vw,380px)))}.boat.two{transform:translateX(min(29vw,380px)) scale(.94)}
+.near .boat.one{transform:translateX(calc(-.44*min(41vw,25vh,220px)))}.near .boat.two{transform:translateX(calc(.44*min(41vw,25vh,220px))) scale(.94)}
+/* controls */
+.bar{flex:none;height:56px;display:flex;align-items:center;justify-content:center;gap:14px}#B .bar{margin-top:auto}
+.ctl{width:48px;height:48px;border-radius:50%;border:1.6px solid #ffeed666;background:#1c174399;color:var(--cream);cursor:pointer;padding:12px}.ctl svg{display:block;fill:currentColor}
+.ctl .pl{display:none}.idle .ctl .pl{display:block}.idle .ctl .pa{display:none}
+.bar .go{animation:pop .5s cubic-bezier(.3,1.5,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.7)}}
+#skip{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));z-index:4;font:700 17px/1 Gaegu,cursive;color:var(--cream);background:#1c1743d9;border:1.5px solid #8d79ad;border-radius:99px;padding:10px 15px 11px;min-height:44px;cursor:pointer}
+[hidden]{display:none!important}
+.veil{position:absolute;inset:0;background:#050514;opacity:0;pointer-events:none;transition:opacity 1.5s;z-index:5}.leaving .veil{opacity:1}
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+  #ask{gap:10px}#ask .bear{height:36vh}
+  .ask #ask{}#A{display:grid;grid-template:1fr 56px/50% 50%;column-gap:12px;align-items:center;justify-items:center;padding:12px 24px}
+  .room{grid-area:1/1/3/2;width:min(100%,112vh)}.paper{grid-area:1/2;height:78%;max-height:none;padding:16px}.A .bar,#A .bar{grid-area:2/2}
+  #B{padding-top:16px}#B .sub{max-width:24em;min-height:0;font-size:24px}.boat{top:70%;width:min(30vw,36vh)}
+  .near .boat.one{transform:translateX(-15vh)}.near .boat.two{transform:translateX(15vh) scale(.94)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.boat,#no{transition-duration:.01s}}
+</style></head>
+<body class="ask idle">
+<div class="bg" id="bgAsk"></div><div class="bg" id="bgA"></div><div class="bg" id="bgB"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fur" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" values="0 0 0 0 .15 0 0 0 0 .08 0 0 0 0 .04 1.500 0 0 0 -.62" result="g"/><feComposite in="g" in2="d" operator="in" result="s"/><feMerge><feMergeNode in="d"/><feMergeNode in="s"/></feMerge></filter></svg>
+<section id="ask"><h1 id="q"></h1><div class="pick"><button class="go" id="yes"></button><button class="go soft" id="no" tabindex="-1"></button></div></section>
+<section id="A"><div class="room" aria-hidden="true"></div><div class="paper"><p class="sub" aria-live="off"></p></div><div class="bar"></div></section>
+<section id="B"><p class="sub" aria-live="off"></p><div class="boat one" aria-hidden="true"><div></div></div><div class="boat two" aria-hidden="true"><div></div></div><div class="bar"></div></section>
+<button id="skip" hidden>skip</button>
+<div class="veil"></div>
+<script>
+(()=>{
+// ---------------- SETTINGS ----------------
+const NEXT_PAGE='convert.html';     // her eyes
+const SHOW_SKIP=true;               // the skip button, for checking. set to false before gifting
+const QUESTION='want to hear something which I feel about us?',YES='yes',NO='no';
+const TO_SECOND='one more thing…',TO_END="show me what's missing";
+// subtitles: [start, end, words], in seconds, timed to the voice. parts in one [ ] share the screen
+const LETTER={audio:'letter/to-begin-with.mp3',lines:[
+ [[1.4,5.3,"You said that things seemed clearer when they were written down."]],
+ [[6.3,6.9,"Well,"],[7.2,11.2,"herewith a very boring letter, in which I will try to put everything down,"]],
+ [[11.85,14.9,"so that you may read and reread, in horror,"],[15.3,17.6,"at your folly in getting involved with me."]],
+ [[19.1,19.9,"Deep breath."]],
+ [[21.6,22.4,"To begin with,"],[23.3,24.0,"I love you"]],
+ [[25.2,28.2,"with a depth and passion that I have felt for no one else"],[28.3,28.8,"in this life."]],
+ [[29.8,31.5,"And if it astonishes you,"],[32.0,33.7,"it astonishes me as well."]],
+ [[34.4,37.3,"Not, I hasten to say, because you are not worthy of loving."],[38.0,38.9,"Far from it."]],
+ [[39.7,40.4,"It's just that,"],[41.3,42.0,"first of all,"],[43.0,46.8,"I swore I would not get involved with another woman."]],
+ [[48.1,48.9,"Secondly,"],[49.3,53.3,"I have never had such a feeling before, and it's almost frightening."]],
+ [[54.0,54.8,"Thirdly,"],[54.9,58.3,"I would never have thought it possible that another human being could"]],
+ [[58.4,59.5,"occupy my waking"],[60.4,64.5,"and sleeping thoughts, to the exclusion of almost everything else."]],
+ [[65.5,67.0,"Fourthly, I never thought that,"],[67.9,69.3,"even if one was in love,"]],
+ [[70.0,73.5,"one could get so completely besotted with another person,"]],
+ [[74.2,76.0,"so that a minute away from them"],[76.6,78.4,"felt like a thousand years."]],
+ [[79.3,80.1,"Fifthly,"],[80.8,82.0,"I never hoped,"],[82.6,84.0,"aspired, dreamed"]],
+ [[84.6,87.8,"that one could find everything one wanted in one person."]],
+ [[88.9,91.7,"I was not such an idiot as to believe this was possible."]],
+ [[92.7,93.7,"Yet in you"],[94.1,95.7,"I found everything I want."]],
+ [[96.7,97.6,"You are beautiful,"],[98.3,98.8,"gay,"],[99.1,99.7,"giving,"],[100.0,100.9,"gentle,"]],
+ [[101.3,103.8,"idiotically and deliciously feminine,"],[104.5,105.2,"sexy,"]],
+ [[105.7,107.3,"wonderfully intelligent and"],[107.8,109.0,"wonderfully silly as well."]],
+ [[110.5,113.1,"I want nothing else in this life than to be with you,"],[114.1,115.5,"to listen and watch you,"]],
+ [[116.5,117.4,"your beautiful voice,"],[117.5,118.3,"your beauty,"],[119.6,121.7,"to argue with you, to laugh with you,"]],
+ [[122.3,124.4,"to show you things and share things with you,"]],
+ [[125.1,127.2,"to explore your magnificent mind,"],[128.2,130.5,"to explore your wonderful body,"]],
+ [[131.7,133.8,"to help you, protect you, serve you,"],[134.0,135.9,"and bash you on the head when I think you're wrong."]],
+ [[137.3,139.5,"Not to put too fine a point on it,"],[139.6,142.7,"I consider I'm the only man outside mythology"]],
+ [[143.5,146.5,"to have found the crock of gold at the rainbow's end."]],
+ [[148.1,149.5,"But having said all that,"],[150.0,152.0,"let us consider things in detail."]]
+]};
+const INTENTIONS={audio:'letter/my-intentions.mp3',lines:[
+ [[2.4,4.0,"All this I did without you."]],
+ [[5.1,6.5,"This was my loss."]],
+ [[8.2,10.8,"All this I want to do with you."]],
+ [[12.1,13.3,"This will be my gain."]],
+ [[15.1,16.3,"All this"],[16.9,19.5,"I would gladly have forgotten for the sake"],[19.6,21.6,"of one minute of your company,"]],
+ [[22.4,23.2,"for your laugh,"],[23.9,24.9,"your voice,"]],
+ [[25.9,27.3,"your eyes, hair,"],[28.0,29.3,"lips, body,"]],
+ [[30.4,33.7,"and above all for your sweet, ever-surprising mind,"]],
+ [[34.5,36.1,"which is an enchanting quarry"],[36.9,38.8,"in which it is my privilege"],[39.5,40.4,"to delve."]]
+]};
+// ------------------------------------------
+const $=q=>document.querySelector(q),body=document.body,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const BROWN=['#b98052','#8f5a35','#5f3820','#dcb48a'],HONEY=['#f3dfc2','#dcbf98','#b08d66','#fbf0df'],BLUE='#2e3560',ROSE='#b5566b';
+function teddy(id,x,turn,s,[light,mid,dark,pale],bow,shut){const f=`fill="url(#${id})"`;return`<g transform="translate(${x} 0) rotate(${turn} 0 280)"><g transform="translate(0 ${280*(1-s)}) scale(${s})">
+  <radialGradient id="${id}" cx=".4" cy=".3" r=".8"><stop stop-color="${light}"/><stop offset=".6" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
+  <g filter="url(#fur)"><ellipse cy="205" rx="59" ry="66" ${f}/><ellipse cy="212" rx="37" ry="45" fill="${pale}" opacity=".5"/><ellipse cx="-56" cy="190" rx="18" ry="41" transform="rotate(22 -56 190)" ${f}/><ellipse cx="56" cy="190" rx="18" ry="41" transform="rotate(-22 56 190)" ${f}/>
+   <ellipse cx="-43" cy="256" rx="29" ry="27" ${f}/><ellipse cx="43" cy="256" rx="29" ry="27" ${f}/><ellipse cx="-45" cy="259" rx="16" ry="15" fill="${pale}"/><ellipse cx="45" cy="259" rx="16" ry="15" fill="${pale}"/></g>
+  <g transform="rotate(${turn*2} 0 150)"><g filter="url(#fur)"><circle cx="-42" cy="59" r="20" ${f}/><circle cx="42" cy="59" r="20" ${f}/><circle cx="-41" cy="61" r="11" fill="${pale}"/><circle cx="41" cy="61" r="11" fill="${pale}"/><ellipse cy="100" rx="58" ry="52" ${f}/><ellipse cy="118" rx="27" ry="21" fill="${pale}"/></g>
+   ${shut?`<path fill="none" stroke="#1c1210" stroke-width="3" stroke-linecap="round" d="M-30 96Q-23 102 -16 96M16 96Q23 102 30 96"/>`:`<g fill="#1c1210"><circle cx="-23" cy="96" r="5.500"/><circle cx="23" cy="96" r="5.500"/></g><g fill="#fff"><circle cx="-21" cy="94" r="1.700"/><circle cx="25" cy="94" r="1.700"/></g>`}
+   <path fill="#1c1210" d="M-9 107Q0 102 9 107 8 116 0 118 -8 116 -9 107Z"/><ellipse cx="-3" cy="107.500" rx="2.600" ry="1.200" fill="#fff" opacity=".5"/><path fill="none" stroke="#1c1210" stroke-width="1.800" stroke-linecap="round" d="M0 118V124M-8 127Q-3 130 0 124 3 130 8 127"/></g>
+  <path fill="${bow}" d="M0 153C-12 141 -27 141 -28 153S-12 166 0 155C12 166 27 165 28 153S12 141 0 153Z"/><path fill="none" stroke="#0003" stroke-width="1.500" d="M-7 153Q-16 150 -22 152M7 153Q16 150 22 152"/><ellipse cy="154" rx="6" ry="7" fill="${bow}" stroke="#0003"/></g></g>`}
+// a teddy with a letter, for the question
+$('#q').insertAdjacentHTML('beforebegin',`<svg class="bear" viewBox="-90 25 180 262" aria-hidden="true"><ellipse cy="283" rx="86" ry="8" fill="#0a0618" opacity=".4"/>${teddy('t0',0,0,1,BROWN,BLUE)}<g transform="rotate(-5 0 214)"><path fill="#fbf3e2" stroke="#d9c7a6" stroke-width="1.500" stroke-linejoin="round" d="M-37 190H37V240H-37Z"/><path fill="#f3e6cc" stroke="#d9c7a6" stroke-width="1.500" stroke-linejoin="round" d="M-37 190 0 219 37 190Z"/><circle cy="217" r="7.500" fill="${ROSE}"/></g><g filter="url(#fur)"><ellipse cx="-42" cy="222" rx="14" ry="13" fill="#8f5a35"/><ellipse cx="42" cy="216" rx="14" ry="13" fill="#8f5a35"/></g></svg>`);
+// the window, the gramophone, and two teddies under one blanket
+const flakes=Array.from({length:26},(_,i)=>`<circle class="flake" cx="${134+(i*53)%132}" cy="0" r="${1+(i*7%5)*.35}" style="animation-duration:${5+(i*13)%6}s;animation-delay:-${(i*29)%11}s"/>`).join('');
+$('.room').innerHTML=`<svg viewBox="0 0 400 300">
+  <defs><clipPath id="pane"><path d="M130 158V72C130 28 162 6 200 6S270 28 270 72V158Z"/></clipPath><linearGradient id="nt" x2="0" y2="1"><stop stop-color="#12163f"/><stop offset="1" stop-color="#4a4a86"/></linearGradient><radialGradient id="warm"><stop stop-color="#ffcf87" stop-opacity=".34"/><stop offset="1" stop-color="#ffb06a" stop-opacity="0"/></radialGradient></defs>
+  <g clip-path="url(#pane)"><path fill="url(#nt)" d="M120 0H280V160H120Z"/><circle cx="234" cy="52" r="34" fill="#ffeed6" opacity=".14"/><circle cx="234" cy="52" r="17" fill="#ffeed6"/><path fill="#c9d0f0" d="M120 140Q165 118 205 136T280 128V162H120Z"/><path fill="#27324f" d="M150 142 162 106 174 142ZM172 146 181 120 190 146Z"/><g fill="#fff">${flakes}</g></g>
+  <path fill="none" stroke="#9a6b57" stroke-width="8" d="M130 158V72C130 28 162 6 200 6S270 28 270 72V158Z"/><path stroke="#9a6b57" stroke-width="4.500" d="M200 6V158M130 84H270"/><path fill="#b98468" d="M116 154H284V166H116Z"/><path fill="#fff" opacity=".9" d="M134 154Q150 145 168 154ZM212 154Q236 143 262 154Z"/>
+  <path fill="none" stroke="#5b4256" stroke-width="2" d="M-20 6Q50 52 118 20M282 20Q350 52 420 6"/>${[[8,22],[36,33],[66,35],[96,28],[304,28],[334,35],[364,33],[392,22]].map(([x,y],i)=>`<g class="lamp" fill="${['#ffd58a','#ff9d97','#8fd6b4','#f3b6d0'][i%4]}"><circle cx="${x}" cy="${y+4}" r="11" opacity=".22"/><circle cx="${x}" cy="${y+4}" r="4"/></g>`).join('')}
+  <circle cx="190" cy="215" r="190" fill="url(#warm)"/><ellipse cx="200" cy="284" rx="212" ry="20" fill="#8a4a55"/><ellipse cx="200" cy="283" rx="190" ry="15" fill="none" stroke="#e9b8a0" stroke-width="2" stroke-dasharray="7 6" opacity=".6"/></svg>
+ <svg class="bear duo" viewBox="50 30 300 262">${teddy('t1',268,-5,.93,HONEY,ROSE,1)}${teddy('t2',138,5,1,BROWN,BLUE,1)}
+  <path fill="#c8737a" d="M58 212Q92 188 138 190T262 192Q318 190 344 216 356 258 350 288H52Q46 246 58 212Z"/><g fill="none" stroke="#f1c9b4" stroke-width="4" opacity=".75"><path d="M54 232Q100 210 142 211T264 213Q318 212 349 236M51 262Q100 243 145 244T264 245Q318 244 352 264"/><path d="M104 197Q98 244 102 288M160 191V288M218 192V288M276 192Q284 240 282 288" opacity=".6"/></g><path fill="none" stroke="#ffeed6" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 9" d="M57 214Q92 189 138 191T262 193Q318 191 344 217"/></svg>
+ <svg class="gram" viewBox="0 0 160 220"><defs><radialGradient id="hn" cx=".62" cy=".66" r=".75"><stop stop-color="#7a4a1e"/><stop offset=".45" stop-color="#d79a45"/><stop offset="1" stop-color="#ffe0a0"/></radialGradient></defs>
+  <path fill="#6b4238" d="M14 196H146V206H14ZM24 206H36V219H24ZM124 206H136V219H124Z"/><path fill="#8f5a3c" d="M22 156H138V196H22Z"/><path fill="#a9714c" d="M16 148H144V158H16Z"/><path fill="none" stroke="#c99462" stroke-width="2" d="M34 166H126V188H34Z"/><circle cx="80" cy="177" r="5" fill="#d79a45"/>
+  <g transform="translate(74 144) scale(1 .24)"><circle r="54" fill="#17111d"/><g class="disc"><circle r="54" fill="none"/><g fill="none" stroke="#3b3044" stroke-width="2"><circle r="45"/><circle r="36"/><circle r="27"/></g><path fill="#fff" opacity=".16" d="M0 0 -20 -50A54 54 0 0 1 12 -52ZM0 0 20 50A54 54 0 0 1 -12 52Z"/><circle r="17" fill="${ROSE}"/><circle cx="8" r="4" fill="#ffeed6"/></g></g>
+  <g class="horn"><path fill="none" stroke="#b87d34" stroke-width="9" stroke-linecap="round" d="M132 150C150 126 146 98 116 88"/><path fill="none" stroke="#ffe0a0" stroke-width="2.500" stroke-linecap="round" d="M134 146C148 124 143 101 116 91"/><path fill="#c98d3c" d="M126 97C104 96 84 104 62 104L86 34C94 58 108 76 130 84Z"/><path fill="url(#hn)" stroke="#ffe7b8" stroke-width="3" stroke-linejoin="round" d="M84 24C96 38 96 52 90 62 92 78 84 92 72 98 60 110 44 112 34 106 20 106 10 96 10 84 2 72 6 56 16 46 20 30 36 20 50 20 62 12 76 14 84 24Z"/><ellipse cx="54" cy="66" rx="20" ry="25" transform="rotate(32 54 66)" fill="#5a3314" opacity=".75"/></g>
+  <path fill="none" stroke="#d9d3e0" stroke-width="3" stroke-linecap="round" d="M124 146 98 138 88 145"/></svg>`;
+// one teddy in each paper boat
+const boat=(id,pal,bow,turn,c)=>`<svg viewBox="-110 20 220 300"><path fill="${c[1]}" d="M-96 214-30 238H30L96 214 60 262H-60Z"/><g transform="translate(0 28) scale(.94)">${teddy(id,0,turn,1,pal,bow)}</g><path fill="${c[0]}" stroke="${c[2]}" stroke-width="1.500" stroke-linejoin="round" d="M-108 206C-60 246 60 246 108 206L74 300H-74Z"/><path fill="${c[1]}" opacity=".6" d="M0 236 74 300H-74Z"/><path fill="none" stroke="${c[2]}" stroke-width="1.500" d="M-74 300 0 236 74 300"/><path fill="#fff" opacity=".22" d="M-92 297Q0 311 92 297 60 311 0 311T-92 297Z"/></svg>`;
+$('.one>div').innerHTML=boat('t3',BROWN,BLUE,3,['#fbf3e2','#e6d7ba','#cdb98f']);$('.two>div').innerHTML=boat('t4',HONEY,ROSE,-3,['#f6cfd0','#dda3a9','#c4848d']);
+
+// ---------- the question: "no" can never be caught ----------
+const yes=$('#yes'),no=$('#no');$('#q').textContent=QUESTION;yes.textContent=YES;no.textContent=NO;
+let nx=0,ny=0,ranAt=0;
+function run(px,py){
+  if(!body.classList.contains('ask'))return;const now=performance.now();if(now-ranAt<140)return;ranAt=now;
+  const W=innerWidth,H=body.clientHeight,bw=no.offsetWidth,bh=no.offsetHeight,p=no.parentElement.getBoundingClientRect(),hx=p.left+(no.offsetLeft-no.parentElement.offsetLeft),hy=p.top+(no.offsetTop-no.parentElement.offsetTop);
+  const y=yes.getBoundingClientRect(),t=$('#q').getBoundingClientRect(),s=$('#skip').hidden?null:$('#skip').getBoundingClientRect(),hit=(x,Y,r,m)=>r&&x<r.right+m&&x+bw>r.left-m&&Y<r.bottom+m&&Y+bh>r.top-m;
+  let best=null;for(let i=0;i<60;i++){const x=12+Math.random()*(W-bw-24),Y=12+Math.random()*(H-bh-24);if(hit(x,Y,y,16)||hit(x,Y,t,6)||hit(x,Y,s,8))continue;
+    const d=Math.min(Math.hypot(x+bw/2-px,Y+bh/2-py),Math.min(W,H)*.5);if(!best||d>best[2])best=[x,Y,d]}
+  if(best){nx=best[0]-hx;ny=best[1]-hy;no.style.transform=`translate(${nx}px,${ny}px)`}}
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=no.getBoundingClientRect(),dx=Math.max(r.left-e.clientX,0,e.clientX-r.right),dy=Math.max(r.top-e.clientY,0,e.clientY-r.bottom);if(Math.hypot(dx,dy)<46)run(e.clientX,e.clientY)});
+for(const ev of['pointerdown','touchstart','pointerenter'])no.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault();const q=e.touches?e.touches[0]:e;run(q.clientX,q.clientY)},{passive:false});
+no.addEventListener('click',e=>{e.preventDefault();const r=no.getBoundingClientRect();run(r.left,r.top)});no.addEventListener('focus',()=>{no.blur();yes.focus()});
+addEventListener('resize',()=>{no.style.transform=''});
+
+// ---------- a voice with its subtitles ----------
+const PAUSE='<svg class="pa" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>';
+function chapter(sec,data,onLine,label,next){
+  const el=$(sec),sub=el.querySelector('.sub'),bar=el.querySelector('.bar'),a=new Audio();a.preload='auto';a.src=data.audio;
+  const lines=data.lines.map(parts=>{const words=[];for(const[s,e,t]of parts){const w=t.split(' '),tot=w.reduce((n,x)=>n+x.length+2,0);let c=0;for(const x of w){words.push([x,s+(e-s)*c/tot]);c+=x.length+2}}return{at:parts[0][0],end:parts[parts.length-1][1],words}});
+  let cur=-1,spans=[],live=false,ended=false;
+  const ctl=document.createElement('button');ctl.className='ctl';ctl.innerHTML=PAUSE;bar.append(ctl);
+  const state=()=>{const p=!a.paused&&!a.ended;body.classList.toggle('playing',p);body.classList.toggle('idle',!p);ctl.setAttribute('aria-label',p?'Pause':'Play')};
+  ctl.onclick=()=>{if(a.paused||a.ended){if(a.ended||ended){a.currentTime=0;ended=false;bar.querySelector('.go')?.remove()}a.play().catch(()=>{})}else a.pause()};
+  for(const ev of['play','pause','ended','playing'])a.addEventListener(ev,()=>live&&state());
+  function finish(){if(ended)return;ended=true;state();const b=document.createElement('button');b.className='go';b.textContent=label;b.onclick=()=>{b.onclick=null;next()};bar.append(b)}
+  a.addEventListener('ended',finish);
+  function tick(){if(!live)return;requestAnimationFrame(tick);const t=a.currentTime+.06;let i=-1;lines.forEach((l,k)=>{if(t>=l.at-.12)i=k});
+    if(i!==cur){cur=i;sub.classList.remove('out');sub.replaceChildren();spans=[];if(i>=0){lines[i].words.forEach(([w],k)=>{const s=document.createElement('span');s.textContent=w;spans.push(s);sub.append(s,' ')});onLine&&onLine(i)}}
+    if(i>=0){lines[i].words.forEach(([,at],k)=>spans[k].classList.toggle('on',t>=at));const n=lines[i+1];sub.classList.toggle('out',!!n&&t>n.at-.42&&t>lines[i].end+.1)}}
+  return{a,skip(){a.currentTime=Math.max(0,a.duration-1.2);if(a.paused)a.play().catch(()=>{})},
+    unlock(){const p=a.play();a.muted=true;p&&p.then(()=>{if(!live){a.pause();a.currentTime=0}a.muted=false}).catch(()=>{a.muted=false})},   // phones only allow sound that starts from a tap
+    start(){live=true;tick();state();setTimeout(()=>{if(!live)return;a.muted=false;a.currentTime=0;a.play().then(state).catch(state)},1500)},
+    stop(){live=false;a.pause()}}}
+const show=c=>{body.classList.remove('ask','a','b','playing');body.classList.add(c,'idle')};
+const B=chapter('#B',INTENTIONS,i=>{body.classList.toggle('near',i>=2);if(i>=2)release(i===2?2:3)},TO_END,leave);
+const A=chapter('#A',LETTER,null,TO_SECOND,()=>{A.stop();show('b');B.start()});
+yes.onclick=()=>{if(!body.classList.contains('ask'))return;A.unlock();B.unlock();show('a');A.start()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){A.a.pause();B.a.pause()}});
+function leave(){body.classList.add('leaving');B.stop();setTimeout(()=>location.href=NEXT_PAGE,1700)}
+addEventListener('pageshow',()=>body.classList.remove('leaving'));
+const skip=$('#skip');skip.hidden=!SHOW_SKIP;skip.onclick=()=>{const c=body.classList;c.contains('ask')?yes.onclick():c.contains('a')?A.skip():B.skip()};
+
+// ---------- the air: stars, warm dust, lanterns on the lake ----------
+const cv=$('#fx'),c=cv.getContext('2d'),T=6.2832,rnd=(a,b)=>a+Math.random()*(b-a);let w,h,last=0,lan=[],dust=[];
+const stars=Array.from({length:140},()=>[Math.random(),Math.random(),rnd(.5,1.6),rnd(0,6)]);
+function size(){w=innerWidth;h=body.clientHeight;const d=Math.min(devicePixelRatio||1,2);cv.width=w*d;cv.height=h*d;c.setTransform(d,0,0,d,0,0)}addEventListener('resize',size);size();
+function release(n){for(let i=0;i<n;i++)lan.push({x:w/2+rnd(-.36,.36)*w,y:h*.665,s:rnd(.75,1.25)*Math.min(w,h)*.034,v:rnd(.022,.036)*h,p:rnd(0,6),age:-i*.7})}
+function lantern(x,y,s,a){c.globalAlpha=a*.5;let g=c.createRadialGradient(x,y,0,x,y,s*3);g.addColorStop(0,'#ffb45c');g.addColorStop(1,'#ffb45c00');c.fillStyle=g;c.beginPath();c.arc(x,y,s*3,0,T);c.fill();
+  c.globalAlpha=a;g=c.createLinearGradient(0,y-s*1.2,0,y+s);g.addColorStop(0,'#e8785a');g.addColorStop(1,'#ffe3a0');c.fillStyle=g;c.beginPath();c.moveTo(x-s*.72,y-s*.8);c.quadraticCurveTo(x,y-s*1.5,x+s*.72,y-s*.8);c.lineTo(x+s*.56,y+s);c.lineTo(x-s*.56,y+s);c.closePath();c.fill()}
+function draw(t){requestAnimationFrame(draw);t/=1000;const dt=Math.min(.05,t-last);last=t;c.clearRect(0,0,w,h);const k=body.classList,tt=calm?1:t;
+  if(!k.contains('a')){const lim=k.contains('b')?.56:.9;c.fillStyle='#fff4e0';for(const[x,y,r,p]of stars){c.globalAlpha=.4+.35*Math.sin(tt*1.3+p);c.beginPath();c.arc(x*w,y*h*lim,r,0,T);c.fill()}}
+  else if(!calm){if(dust.length<34&&Math.random()<.2)dust.push({x:rnd(0,w),y:rnd(h*.1,h*.7),p:rnd(0,6),age:0,l:rnd(4,8)});c.fillStyle='#ffd9a0';dust=dust.filter(d=>(d.age+=dt)<d.l);for(const d of dust){c.globalAlpha=.4*Math.sin(d.age/d.l*Math.PI);c.beginPath();c.arc(d.x+14*Math.sin(t*.5+d.p),d.y-d.age*7,1.5,0,T);c.fill()}}
+  if(k.contains('b')){const y0=h*.662;   // soft glints on the water
+    c.strokeStyle='#ffe3d0';c.lineCap='round';c.lineWidth=1.4;for(let i=0;i<34;i++){const u=(i*37%34)/34,y=y0+8+u*u*(h-y0),x=((i*61.7)%100)/100*w,l=(8+30*u)*(.6+.4*Math.sin(tt*.9+i));c.globalAlpha=.1+.13*Math.sin(tt*1.2+i*2);if(c.globalAlpha>.02){c.beginPath();c.moveTo(x-l,y);c.lineTo(x+l,y);c.stroke()}}
+    const textEnd=$('#B .sub').getBoundingClientRect().bottom;lan=lan.filter(l=>l.y>-60);for(const l of lan){l.age+=dt;if(l.age<0)continue;l.y-=l.v*dt;const x=l.x+12*Math.sin(l.age*.6+l.p),up=(y0-l.y)/h,s=l.s*(1-.45*Math.min(1,up)),a=Math.min(1,l.age/1.5)*Math.max(0,Math.min(1,(l.y-textEnd)/(h*.07)));if(a<=0)continue;lantern(x,l.y,s,a);const ry=y0+(y0-l.y)*.55+10;if(ry<h){c.save();c.translate(x,ry);c.scale(1,2.2);const g=c.createRadialGradient(0,0,0,0,0,s*1.3);g.addColorStop(0,'#ffb45c');g.addColorStop(1,'#ffb45c00');c.globalAlpha=a*.42*(1-up);c.fillStyle=g;c.beginPath();c.arc(0,0,s*1.3,0,T);c.fill();c.restore()}}}
+  c.globalAlpha=1}
+requestAnimationFrame(draw);
+})();
+</script>
+</body></html>
