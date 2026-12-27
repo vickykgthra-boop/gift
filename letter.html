@@ -40,7 +40,10 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
 .flake{animation:fall linear infinite}@keyframes fall{from{transform:translateY(-12px)}to{transform:translateY(160px)}}
 .lamp{animation:lamp 3.4s ease-in-out infinite}.lamp:nth-child(2n){animation-delay:-1.6s}@keyframes lamp{50%{opacity:.45}}
 .paper{position:relative;flex:1 1 0;min-height:0;max-height:300px;width:min(100%,560px);margin:1.5vh 0 1.8vh;background:#fbf3e2;color:#43353f;border-radius:5px;transform:rotate(-.7deg);box-shadow:0 14px 34px #0007;
-  display:flex;align-items:center;justify-content:center;text-align:center;padding:22px 24px}
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:66px 24px 18px}
+.paper h2{position:absolute;top:20px;left:0;right:0;margin:0;font-size:clamp(25px,3.7vh,34px);line-height:1.1;color:#a8485a}
+.paper h2::after{content:"";display:block;width:104px;margin:5px auto 0;border-top:2px dashed #e0b9a4}
+#B h2{margin:0 0 1.6vh;font-size:clamp(22px,min(4.4vh,7vw),44px);white-space:nowrap;line-height:1.1;color:var(--gold);text-align:center;text-shadow:0 2px 16px #0b0a26}
 .paper::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:23px;margin-left:-46px;background:#e8a7a0cc;transform:rotate(1.6deg);border-radius:2px}
 .sub{margin:0;font-weight:700;font-size:clamp(23px,3.5vh,33px);line-height:1.26;text-wrap:balance;transition:opacity .3s}
 .sub span{opacity:0;transition:opacity .28s}.sub span.on{opacity:1}.sub.out{opacity:0}
@@ -48,14 +51,14 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
 /* the lake */
 #B{padding-top:max(9vh,env(safe-area-inset-top))}
 #B .sub{min-height:5.2em;max-width:17em;display:block;text-align:center;font-size:clamp(27px,4.3vh,42px);text-shadow:0 2px 16px #0b0a26,0 0 4px #0b0a2699}
-.boat{position:absolute;left:50%;top:72%;width:min(41vw,25vh,220px);will-change:transform;transition:transform 7.5s cubic-bezier(.45,0,.2,1)}
+.boat{pointer-events:none;position:absolute;left:50%;top:72%;width:min(41vw,25vh,220px);will-change:transform;transition:transform 7.5s cubic-bezier(.45,0,.2,1)}
 .boat>div{transform:translate(-50%,-68%);animation:rock 4.6s ease-in-out infinite}.boat.two>div{animation-delay:-2.1s}
 @keyframes rock{0%,100%{transform:translate(-50%,-68%) rotate(-1.8deg)}50%{transform:translate(-50%,-65%) rotate(1.8deg)}}
 .boat svg{display:block;width:100%;overflow:visible}
 .boat.one{transform:translateX(calc(-1*min(29vw,380px)))}.boat.two{transform:translateX(min(29vw,380px)) scale(.94)}
 .near .boat.one{transform:translateX(calc(-.44*min(41vw,25vh,220px)))}.near .boat.two{transform:translateX(calc(.44*min(41vw,25vh,220px))) scale(.94)}
 /* controls */
-.bar{flex:none;height:56px;display:flex;align-items:center;justify-content:center;gap:14px}#B .bar{margin-top:auto}
+.bar{position:relative;z-index:3;flex:none;height:56px;display:flex;align-items:center;justify-content:center;gap:14px}#B .bar{margin-top:auto}
 .ctl{width:48px;height:48px;border-radius:50%;border:1.6px solid #ffeed666;background:#1c174399;color:var(--cream);cursor:pointer;padding:12px}.ctl svg{display:block;fill:currentColor}
 .ctl .pl{display:none}.idle .ctl .pl{display:block}.idle .ctl .pa{display:none}
 .bar .go{animation:pop .5s cubic-bezier(.3,1.5,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.7)}}
@@ -65,9 +68,10 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
 @media (max-height:520px) and (min-aspect-ratio:1/1){
   #ask{gap:10px}#ask .bear{height:36vh}
   .ask #ask{}#A{display:grid;grid-template:1fr 56px/50% 50%;column-gap:12px;align-items:center;justify-items:center;padding:12px 24px}
-  .room{grid-area:1/1/3/2;width:min(100%,112vh)}.paper{grid-area:1/2;height:78%;max-height:none;padding:16px}.A .bar,#A .bar{grid-area:2/2}
+  .room{grid-area:1/1/3/2;width:min(100%,112vh)}.paper{grid-area:1/2;height:78%;max-height:none;padding:62px 16px 14px}.paper h2{top:16px}#B h2{margin-bottom:6px;font-size:27px}.A .bar,#A .bar{grid-area:2/2}
   #B{padding-top:16px}#B .sub{max-width:24em;min-height:0;font-size:24px}.boat{top:70%;width:min(30vw,36vh)}
   .near .boat.one{transform:translateX(-15vh)}.near .boat.two{transform:translateX(15vh) scale(.94)}}
+.go{white-space:nowrap}@media (max-width:380px){.bar .go{font-size:18px;padding:12px 18px 13px}.bar{gap:10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.boat,#no{transition-duration:.01s}}
 </style></head>
 <body class="ask idle">
@@ -75,8 +79,8 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
 <canvas id="fx" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fur" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" values="0 0 0 0 .15 0 0 0 0 .08 0 0 0 0 .04 1.500 0 0 0 -.62" result="g"/><feComposite in="g" in2="d" operator="in" result="s"/><feMerge><feMergeNode in="d"/><feMergeNode in="s"/></feMerge></filter></svg>
 <section id="ask"><h1 id="q"></h1><div class="pick"><button class="go" id="yes"></button><button class="go soft" id="no" tabindex="-1"></button></div></section>
-<section id="A"><div class="room" aria-hidden="true"></div><div class="paper"><p class="sub" aria-live="off"></p></div><div class="bar"></div></section>
-<section id="B"><p class="sub" aria-live="off"></p><div class="boat one" aria-hidden="true"><div></div></div><div class="boat two" aria-hidden="true"><div></div></div><div class="bar"></div></section>
+<section id="A"><div class="room" aria-hidden="true"></div><div class="paper"><h2></h2><p class="sub" aria-live="off"></p></div><div class="bar"></div></section>
+<section id="B"><h2></h2><p class="sub" aria-live="off"></p><div class="boat one" aria-hidden="true"><div></div></div><div class="boat two" aria-hidden="true"><div></div></div><div class="bar"></div></section>
 <button id="skip" hidden>skip</button>
 <div class="veil"></div>
 <script>
@@ -85,6 +89,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
 const NEXT_PAGE='convert.html';     // her eyes
 const SHOW_SKIP=true;               // the skip button, for checking. set to false before gifting
 const QUESTION='want to hear something which I feel about us?',YES='yes',NO='no';
+const TITLE_ONE='To begin with…',TITLE_TWO='My intentions with you';
 const TO_SECOND='one more thing…',TO_END="show me what's missing";
 // subtitles: [start, end, words], in seconds, timed to the voice. parts in one [ ] share the screen
 const LETTER={audio:'letter/to-begin-with.mp3',lines:[
@@ -163,7 +168,7 @@ const boat=(id,pal,bow,turn,c)=>`<svg viewBox="-110 20 220 300"><path fill="${c[
 $('.one>div').innerHTML=boat('t3',BROWN,BLUE,3,['#fbf3e2','#e6d7ba','#cdb98f']);$('.two>div').innerHTML=boat('t4',HONEY,ROSE,-3,['#f6cfd0','#dda3a9','#c4848d']);
 
 // ---------- the question: "no" can never be caught ----------
-const yes=$('#yes'),no=$('#no');$('#q').textContent=QUESTION;yes.textContent=YES;no.textContent=NO;
+const yes=$('#yes'),no=$('#no');$('#q').textContent=QUESTION;yes.textContent=YES;no.textContent=NO;$('#A h2').textContent=TITLE_ONE;$('#B h2').textContent=TITLE_TWO;
 let nx=0,ny=0,ranAt=0;
 function run(px,py){
   if(!body.classList.contains('ask'))return;const now=performance.now();if(now-ranAt<140)return;ranAt=now;
@@ -182,10 +187,10 @@ const PAUSE='<svg class="pa" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16
 function chapter(sec,data,onLine,label,next){
   const el=$(sec),sub=el.querySelector('.sub'),bar=el.querySelector('.bar'),a=new Audio();a.preload='auto';a.src=data.audio;
   const lines=data.lines.map(parts=>{const words=[];for(const[s,e,t]of parts){const w=t.split(' '),tot=w.reduce((n,x)=>n+x.length+2,0);let c=0;for(const x of w){words.push([x,s+(e-s)*c/tot]);c+=x.length+2}}return{at:parts[0][0],end:parts[parts.length-1][1],words}});
-  let cur=-1,spans=[],live=false,ended=false;
+  let cur=-1,spans=[],live=false,ended=false,timer=0;
   const ctl=document.createElement('button');ctl.className='ctl';ctl.innerHTML=PAUSE;bar.append(ctl);
   const state=()=>{const p=!a.paused&&!a.ended;body.classList.toggle('playing',p);body.classList.toggle('idle',!p);ctl.setAttribute('aria-label',p?'Pause':'Play')};
-  ctl.onclick=()=>{if(a.paused||a.ended){if(a.ended||ended){a.currentTime=0;ended=false;bar.querySelector('.go')?.remove()}a.play().catch(()=>{})}else a.pause()};
+  ctl.onclick=()=>{if(timer){clearTimeout(timer);timer=0;a.currentTime=0;a.muted=false}if(a.paused||a.ended){if(a.ended||ended){a.currentTime=0;ended=false;bar.querySelector('.go')?.remove()}a.play().catch(()=>{})}else a.pause()};
   for(const ev of['play','pause','ended','playing'])a.addEventListener(ev,()=>live&&state());
   function finish(){if(ended)return;ended=true;state();const b=document.createElement('button');b.className='go';b.textContent=label;b.onclick=()=>{b.onclick=null;next()};bar.append(b)}
   a.addEventListener('ended',finish);
@@ -194,7 +199,7 @@ function chapter(sec,data,onLine,label,next){
     if(i>=0){lines[i].words.forEach(([,at],k)=>spans[k].classList.toggle('on',t>=at));const n=lines[i+1];sub.classList.toggle('out',!!n&&t>n.at-.42&&t>lines[i].end+.1)}}
   return{a,skip(){a.currentTime=Math.max(0,a.duration-1.2);if(a.paused)a.play().catch(()=>{})},
     unlock(){const p=a.play();a.muted=true;p&&p.then(()=>{if(!live){a.pause();a.currentTime=0}a.muted=false}).catch(()=>{a.muted=false})},   // phones only allow sound that starts from a tap
-    start(){live=true;tick();state();setTimeout(()=>{if(!live)return;a.muted=false;a.currentTime=0;a.play().then(state).catch(state)},1500)},
+    start(){live=true;tick();state();timer=setTimeout(()=>{timer=0;if(!live)return;a.muted=false;a.currentTime=0;a.play().then(state).catch(state)},1500)},
     stop(){live=false;a.pause()}}}
 const show=c=>{body.classList.remove('ask','a','b','playing');body.classList.add(c,'idle')};
 const B=chapter('#B',INTENTIONS,i=>{body.classList.toggle('near',i>=2);if(i>=2)release(i===2?2:3)},TO_END,leave);
@@ -202,7 +207,7 @@ const A=chapter('#A',LETTER,null,TO_SECOND,()=>{A.stop();show('b');B.start()});
 yes.onclick=()=>{if(!body.classList.contains('ask'))return;A.unlock();B.unlock();show('a');A.start()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){A.a.pause();B.a.pause()}});
 function leave(){body.classList.add('leaving');B.stop();setTimeout(()=>location.href=NEXT_PAGE,1700)}
-addEventListener('pageshow',()=>body.classList.remove('leaving'));
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});   // coming back from her eyes starts this page afresh
 const skip=$('#skip');skip.hidden=!SHOW_SKIP;skip.onclick=()=>{const c=body.classList;c.contains('ask')?yes.onclick():c.contains('a')?A.skip():B.skip()};
 
 // ---------- the air: stars, warm dust, lanterns on the lake ----------
