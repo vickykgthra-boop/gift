@@ -274,7 +274,7 @@ document.addEventListener('visibilitychange',()=>{if(!live)return;if(document.hi
 if('mediaSession' in navigator)try{navigator.mediaSession.setActionHandler('pause',()=>{if(!document.hidden||!live)return;wanted=false;song.pause()});navigator.mediaSession.setActionHandler('play',()=>{if(live){wanted=true;song.play().catch(()=>{})}})}catch(e){}
 // after the closing line, the way to the last page (also if a phone never let the song play)
 // it opens inside this page, so that its song can start with her tap (phones need that)
-const NEXT_PAGE='last.html?v=1',LAST_SONG='last/song.mp3',onward=$('#onward');let lastPage=null,lastReady=false;
+const NEXT_PAGE='last.html?v=2',LAST_SONG='last/song.mp3',onward=$('#onward');let lastPage=null,lastReady=false;
 const lastSong=window.lastSong=new Audio();lastSong.preload='auto';lastSong.loop=true;lastSong.src=LAST_SONG;
 function openLast(){lastPage=document.createElement('iframe');lastPage.title='The last page';lastPage.allow='autoplay';lastPage.src=NEXT_PAGE+'#wait';body.append(lastPage)}
 addEventListener('message',e=>{if(lastPage&&e.source===lastPage.contentWindow&&e.data==='ready')lastReady=true});
