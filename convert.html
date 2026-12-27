@@ -41,20 +41,21 @@ button:focus-visible{outline:2px solid #cfae7c;outline-offset:2px}
 const MSG='I LOVE YOU ';                 // the letters everything is made of
 const FIRST='I love you';                // the line that appears once and then doubles
 const ASK=['here is what was missing','draw the silk away'],CLOSING='every letter here is for you';
-const SONG='eyes/song.mp3';
+const SONG='eyes/rab.mp3';
 // subtitles: when the line ends, then each word with the second it is sung. change the words or the times here
 const LINES=[
- [9.8,[.5,'तेरी'],[1.9,'नज़रों'],[4.2,'के'],[5.1,'सदक़े'],[7.1,'मैं'],[7.9,'जहाँ'],[8.5,'वार'],[8.9,'दूँगा']],
- [15,[10,'तू'],[10.3,'जो'],[10.8,'कह'],[11.1,'दे'],[11.4,'तो'],[11.9,'अपना'],[12.8,'जहाँ'],[13.6,'वार'],[14.1,'दूँगा']],
- [19.9,[15.1,'मैंने'],[15.6,'मौला'],[16.4,'से'],[16.7,'तेरी'],[17.3,'मेरी'],[17.8,'दुनिया'],[18.9,'है'],[19.1,'चाही']],
- [25.6,[20,'वो'],[20.3,'जो'],[20.6,'लिख'],[21.1,'दे'],[21.5,'तो'],[22,'उसको'],[22.8,'ही'],[23.1,'हक़'],[23.4,'मान'],[23.8,'लूँगा']],
- [32.4,[25.9,'तेरी'],[26.9,'नज़रों'],[28.7,'के'],[29.1,'सदक़े'],[30.2,'मैं'],[30.8,'जहाँ'],[31.1,'वार'],[31.6,'दूँगा']],
- [37.4,[32.6,'तू'],[33.1,'जो'],[33.5,'कह'],[33.7,'दे'],[34.1,'तो'],[34.5,'अपना'],[35.4,'जहाँ'],[36.2,'वार'],[36.7,'दूँगा']],
- [42.5,[37.6,'मैंने'],[38.2,'मौला'],[38.8,'से'],[39,'तेरी'],[39.7,'मेरी'],[40.1,'दुनिया'],[41.3,'है'],[41.5,'चाही']],
- [48,[42.7,'वो'],[43.2,'जो'],[43.6,'लिख'],[44.5,'दे'],[45,'तो'],[45.4,'उसको'],[46.2,'ही'],[46.4,'हक़'],[46.6,'मान'],[46.9,'लूँगा']],
- [59.2,[48.3,'होके'],[49.4,'रूपोश,'],[52.6,'रूपोश,'],[56.2,'रूपोश']],
- [69,[59.5,'होके'],[60.4,'रूपोश'],[62.9,'ना'],[63.5,'दिल'],[64.6,'तोड़'],[66,'तमन्नाई'],[67.7,'का']]];
-const CLOSE_AT=74;                       // the closing line, over the last notes
+ [3.9,[.1,'तेरा'],[.7,'साया'],[1.6,'छेड़'],[2.6,'के'],[2.9,'झूमता']],
+ [7.5,[4.2,'तू'],[5,'जो'],[5.5,'मुस्काए']],
+ [10.7,[7.8,'तू'],[8.4,'जो'],[9,'शर्माए']],
+ [15.6,[10.9,'जैसे'],[11.8,'मेरा'],[12.6,'है'],[13,'जहाँ'],[14.2,'झूमता']],
+ [19.4,[16.1,'तू'],[16.8,'ही'],[17.2,'मेरी'],[18.1,'है'],[18.5,'बरकत']],
+ [22.3,[19.7,'तू'],[20.2,'ही'],[20.6,'मेरी'],[21.3,'इबादत']],
+ [25.1,[22.5,'और'],[23,'कुछ'],[23.7,'ना'],[24.1,'जानूँ']],
+ [28,[25.3,'बस'],[25.8,'इतना'],[26.5,'ही'],[26.9,'जानूँ']],
+ [34,[28.1,'तुझ'],[28.7,'में'],[29.3,'रब'],[29.7,'दिखता'],[30.9,'है,'],[31.4,'यारा'],[32.2,'मैं'],[32.7,'क्या'],[33.3,'करूँ']],
+ [39.7,[34.2,'तुझ'],[34.7,'में'],[35.3,'रब'],[35.6,'दिखता'],[36.8,'है,'],[37.2,'यारा'],[37.9,'मैं'],[38.5,'क्या'],[39.1,'करूँ']],
+ [44.3,[39.9,'सजदे'],[40.7,'सर'],[41.1,'झुकता'],[42.1,'है,'],[42.6,'यारा'],[43.2,'मैं'],[43.5,'क्या'],[43.8,'करूँ']]];
+const CLOSE_AT=44.45;                    // the closing line, as the song ends
 // the picture, in seconds after the silk has fallen
 const SPLITS=[2.6,3.8,4.8,5.6,6.3,6.9],FILL=7.9,FILLED=10.4,DIM=12.2,OPEN=14.2,BAND=2.8,HOLD=5,WHOLE=8;
 const TALL=innerHeight>innerWidth;           // phones held upright get a tall picture, computers a wide one
@@ -270,7 +271,7 @@ document.addEventListener('visibilitychange',()=>{if(!live)return;if(document.hi
 // other apps on the device may tell the browser to stop its sound: ignore that while she is on this page
 if('mediaSession' in navigator)try{navigator.mediaSession.setActionHandler('pause',()=>{if(!document.hidden)return;wanted=false;song.pause()});navigator.mediaSession.setActionHandler('play',()=>{if(live){wanted=true;song.play().catch(()=>{})}})}catch(e){}
 function subtitles(){const t=song.currentTime+.08;let i=-1;LINES.forEach((l,n)=>{if(t>=l[1][0]-.1)i=n});const end=t>=CLOSE_AT||song.ended;if(end)i=99;
-  if(i!==cur){cur=i;sub.replaceChildren();sub.classList.remove('out');sub.classList.toggle('end',end);sub.lang=end?'en':'hi';spans=[];const w=end?CLOSING.split(' ').map((x,n)=>[CLOSE_AT+n*.28,x]):i<0?[]:LINES[i].slice(1);for(const[at,x]of w){const s=document.createElement('span');s.textContent=x;s.at=at;spans.push(s);sub.append(s,' ')}}
+  if(i!==cur){cur=i;sub.replaceChildren();sub.classList.remove('out');sub.classList.toggle('end',end);sub.lang=end?'en':'hi';spans=[];const w=end?CLOSING.split(' ').map(x=>[CLOSE_AT,x]):i<0?[]:LINES[i].slice(1);for(const[at,x]of w){const s=document.createElement('span');s.textContent=x;s.at=at;if(end)s.style.transitionDelay=.5+spans.length*.28+'s';spans.push(s);sub.append(s,' ')}}
   for(const s of spans)s.classList.toggle('on',t>=s.at||song.ended);if(!end&&i>=0)sub.classList.toggle('out',t>LINES[i][0]+(LINES[i+1]&&LINES[i+1][1][0]-LINES[i][0]<1?-.2:1.2))}
 
 // ---------- slow dust in the light ----------
