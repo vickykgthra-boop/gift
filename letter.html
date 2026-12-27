@@ -109,7 +109,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
 <script>
 (()=>{
 // ---------------- SETTINGS ----------------
-const NEXT_PAGE='convert.html';     // her eyes
+const NEXT_PAGE='convert.html?v=2';     // her eyes
 const SHOW_SKIP=true;               // the skip button, for checking. set to false before gifting
 const QUESTION='want to hear something which I feel about us?',YES='yes',NO='no';
 const TITLE_ONE='To begin with…',TITLE_TWO='My intentions with you';
@@ -241,6 +241,8 @@ const show=c=>{body.classList.remove('ask','a','b','playing');body.classList.add
 const B=chapter('#B',INTENTIONS,true,TO_END,leave);
 const A=chapter('#A',LETTER,false,TO_SECOND,()=>{A.stop();show('b');B.start()});
 yes.onclick=()=>{if(!body.classList.contains('ask'))return;A.unlock();B.unlock();show('a');A.start()};
+// other apps on the device may tell the browser to stop its sound: ignore that while she is on this page, the button on the page still pauses
+if('mediaSession' in navigator)try{const now=()=>body.classList.contains('b')?B.a:A.a;navigator.mediaSession.setActionHandler('pause',()=>{if(document.hidden)now().pause()});navigator.mediaSession.setActionHandler('play',()=>{if(!body.classList.contains('ask'))now().play().catch(()=>{})})}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){A.a.pause();B.a.pause()}});
 function leave(){body.classList.add('leaving');B.stop();setTimeout(()=>location.href=NEXT_PAGE,1700)}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});   // coming back from her eyes starts this page afresh
