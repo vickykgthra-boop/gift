@@ -167,6 +167,22 @@ main{pointer-events:none}main>*{pointer-events:auto}#say,#count{pointer-events:n
 .deer{animation:gallop .55s ease-in-out infinite}.deer.b{animation-delay:-.27s}
 @keyframes gallop{50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){*,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+/* headphones first: nothing starts until both ears can hear */
+#ears{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;padding:64px 20px 24px;text-align:center;color:#4a3f45;background:radial-gradient(ellipse at 50% 42%,#fffaf0,#fbf3e2 60%,#efe1c6);transition:opacity 1.3s}
+#ears.gone{opacity:0;pointer-events:none}#ears[hidden],#ears [hidden]{display:none!important}
+#ears .pal{height:min(38vh,300px);overflow:visible;flex:none}
+#ears .pal .bob{transform-origin:0 280px;animation:earbob 3.6s ease-in-out infinite}@keyframes earbob{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+#ears .note{opacity:0}#ears.ring .note{animation:note 1.5s ease-out}#ears.ring .note.n2{animation-delay:.22s}@keyframes note{0%{opacity:0;transform:translateY(12px)}25%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+#ears h1{margin:0;font-size:clamp(27px,4.2vh,40px);line-height:1.15;text-wrap:balance}
+#ears p{margin:0;min-height:2.5em;max-width:19em;font-size:clamp(20px,2.8vh,26px);line-height:1.25;text-wrap:balance}
+#ears .row{display:flex;gap:12px;justify-content:center;min-height:56px}
+#ears button{font:700 21px/1 Gaegu,"Comic Sans MS",cursive;color:#fff8ea;background:#a8485a;border:2px solid #a8485a;border-radius:99px;padding:13px 24px 14px;min-height:52px;min-width:88px;cursor:pointer;transition:opacity .3s,transform .2s}
+#ears button:active{transform:scale(.95)}#ears button:disabled{opacity:.38;cursor:default}
+#ears button.again{color:#7d4b57;background:none;border-color:transparent;font-size:19px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px 14px}
+#ears button:focus-visible{outline:3px solid #4a3f45;outline-offset:3px}
+#ears .dots{display:flex;gap:12px}#ears .dots i{width:15px;height:15px;border-radius:50%;border:2px solid #a8485a;transition:background .3s}#ears .dots i.on{background:#a8485a}
+@media (max-height:520px) and (min-aspect-ratio:1/1){#ears{display:grid;grid-template-columns:40% 1fr;gap:4px 16px;align-content:center;justify-items:center;padding:12px 24px}#ears .pal{grid-row:1/7;align-self:center;height:66vh}}
+@media (prefers-reduced-motion:reduce){#ears *{animation:none!important}}
 </style></head>
 <body class="xmas">
 <div class="sky"></div>
@@ -321,6 +337,7 @@ main{pointer-events:none}main>*{pointer-events:auto}#say,#count{pointer-events:n
 <canvas id="fx" aria-hidden="true"></canvas>
 <button id="paper" aria-label="A plain pencil drawing of a snowy night. Tap it."><canvas aria-hidden="true"></canvas></button>
 <div id="tug" aria-hidden="true"></div>
+<section id="ears" aria-label="Headphones first" hidden><svg class="pal" viewBox="-95 14 190 274" aria-hidden="true"></svg><h1></h1><p aria-live="polite"></p><div class="dots" hidden><i></i><i></i><i></i></div><div class="row"></div><button class="again" hidden></button></section>
 <button id="skip" hidden>skip to page 2</button>
 <div class="veil"></div>
 <script>
@@ -626,6 +643,48 @@ function openGift(){
 }
 
 requestAnimationFrame(draw);
+})();
+</script>
+<script>
+// ---------------- HEADPHONES FIRST ----------------
+// a page is not allowed to see if headphones are connected, so a bell rings in one ear and she says which one
+(()=>{
+const NEED_HEADPHONES=true;          // false = go straight to the drawing
+const SAY={title:'this one is only for your ears',put:'put your headphones or AirPods on, both sides',ready:"they're on",
+  how:'a little bell will ring. where do you hear it?',left:'left',both:'both',right:'right',again:'ring it again',
+  right1:'yes! and this one?',wrong:"hmm, that wasn't it. are both sides in? let's try again",blocked:'tap "ring it again" to hear the bell',done:'perfect. now keep them on'};
+const gate=document.getElementById('ears'),paper=document.getElementById('paper');if(!NEED_HEADPHONES)return;
+const $=q=>gate.querySelector(q),h1=$('h1'),p=$('p'),row=$('.row'),dots=$('.dots'),again=$('.again');
+gate.hidden=false;paper.inert=true;gate.addEventListener('click',e=>e.stopPropagation());
+const f='fill="url(#ef)"',pale='#dcb48a';
+$('.pal').innerHTML=`<defs><filter id="efur" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" values="0 0 0 0 .15 0 0 0 0 .08 0 0 0 0 .04 1.5 0 0 0 -.62" result="g"/><feComposite in="g" in2="d" operator="in" result="s"/><feMerge><feMergeNode in="d"/><feMergeNode in="s"/></feMerge></filter><radialGradient id="ef" cx=".4" cy=".3" r=".8"><stop stop-color="#b98052"/><stop offset=".6" stop-color="#8f5a35"/><stop offset="1" stop-color="#5f3820"/></radialGradient></defs>
+ <ellipse cy="282" rx="84" ry="8" fill="#c9b48f" opacity=".6"/><g class="bob"><g filter="url(#efur)"><ellipse cy="205" rx="59" ry="66" ${f}/><ellipse cy="212" rx="37" ry="45" fill="${pale}" opacity=".5"/><ellipse cx="-56" cy="190" rx="18" ry="41" transform="rotate(22 -56 190)" ${f}/><ellipse cx="56" cy="190" rx="18" ry="41" transform="rotate(-22 56 190)" ${f}/><ellipse cx="-43" cy="256" rx="29" ry="27" ${f}/><ellipse cx="43" cy="256" rx="29" ry="27" ${f}/><ellipse cx="-45" cy="259" rx="16" ry="15" fill="${pale}"/><ellipse cx="45" cy="259" rx="16" ry="15" fill="${pale}"/>
+ <circle cx="-42" cy="59" r="20" ${f}/><circle cx="42" cy="59" r="20" ${f}/><circle cx="-41" cy="61" r="11" fill="${pale}"/><circle cx="41" cy="61" r="11" fill="${pale}"/><ellipse cy="100" rx="58" ry="52" ${f}/><ellipse cy="118" rx="27" ry="21" fill="${pale}"/></g>
+ <path fill="none" stroke="#1c1210" stroke-width="3" stroke-linecap="round" d="M-30 96Q-23 89 -16 96M16 96Q23 89 30 96"/><path fill="#1c1210" d="M-9 107Q0 102 9 107 8 116 0 118 -8 116 -9 107Z"/><path fill="none" stroke="#1c1210" stroke-width="1.8" stroke-linecap="round" d="M0 118V124M-8 127Q-3 130 0 124 3 130 8 127"/>
+ <path fill="#2e3560" d="M0 153C-12 141 -27 141 -28 153S-12 166 0 155C12 166 27 165 28 153S12 141 0 153Z"/>
+ <path fill="none" stroke="#f3dfc2" stroke-width="11" stroke-linecap="round" d="M-61 96C-66 14 66 14 61 96"/><path fill="none" stroke="#b5566b" stroke-width="4" stroke-linecap="round" d="M-61 90C-64 20 64 20 61 90"/>
+ <g fill="#b5566b" stroke="#8c3b4e" stroke-width="2"><rect x="-76" y="76" width="25" height="46" rx="12"/><rect x="51" y="76" width="25" height="46" rx="12"/></g><g fill="#f3dfc2"><rect x="-56" y="80" width="9" height="38" rx="4.500"/><rect x="47" y="80" width="9" height="38" rx="4.500"/></g></g>
+ <g fill="#a8485a"><path class="note" d="M-86 60V38L-72 34V54A6 5 0 1 1 -75 50V41L-83 43V62A6 5 0 1 1 -86 58Z"/><path class="note n2" d="M84 58V32A6 5 0 0 0 90 40V44Q87 42 87 41V60A6 5 0 1 1 84 56Z"/></g>`;
+// a small bell as a stereo sound file, so the phone's silent switch does not mute it
+function bell(L,R){const sr=44100,n=Math.floor(sr*1.5),b=new DataView(new ArrayBuffer(44+n*4)),s=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+  s(0,'RIFF');b.setUint32(4,36+n*4,true);s(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,2,true);b.setUint32(24,sr,true);b.setUint32(28,sr*4,true);b.setUint16(32,4,true);b.setUint16(34,16,true);s(36,'data');b.setUint32(40,n*4,true);
+  for(let i=0;i<n;i++){const t=i/sr;let v=0;for(const[f0,a,d,at]of[[1047,.3,3.2,0],[2093,.12,5,0],[3140,.05,8,0],[1568,.26,3.4,.2],[3136,.09,6,.2]])if(t>=at)v+=a*Math.sin(6.28318*f0*(t-at))*Math.exp(-d*(t-at))*Math.min(1,(t-at)*250);v*=Math.min(1,(1.5-t)*12)*.62*32767;b.setInt16(44+i*4,v*L,true);b.setInt16(46+i*4,v*R,true)}
+  return URL.createObjectURL(new Blob([b.buffer],{type:'audio/wav'}))}
+const TONE={left:bell(1,0),both:bell(1,1),right:bell(0,1)},player=new Audio();player.preload='auto';
+let order=[],at=0,open=false,timer=0;
+const btn=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;return b};
+function deal(){const pick=()=>['left','both','right'][Math.floor(Math.random()*3)];do order=[pick(),pick(),pick()];while(!order.includes('left')||!order.includes('right'));at=0}   // both ears are always checked
+const lock=v=>{open=!v;row.querySelectorAll('button').forEach(b=>b.disabled=v)};
+function ring(){clearTimeout(timer);lock(true);player.src=TONE[order[at]];gate.classList.remove('ring');void gate.offsetWidth;
+  player.play().then(()=>{gate.classList.add('ring');timer=setTimeout(()=>lock(false),350)}).catch(()=>{p.textContent=SAY.blocked})}
+function answer(side){if(!open)return;lock(true);const ok=side===order[at];
+  if(!ok){p.textContent=SAY.wrong;deal();mark();timer=setTimeout(ring,2300);return}
+  at++;mark();if(at<order.length){p.textContent=SAY.right1;timer=setTimeout(ring,1100);return}
+  p.textContent=SAY.done;row.style.visibility=again.style.visibility='hidden';player.src=TONE.both;player.play().catch(()=>{});
+  setTimeout(()=>{gate.classList.add('gone');paper.inert=false},1900);setTimeout(()=>gate.remove(),3400)}
+const mark=()=>dots.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<at));
+h1.textContent=SAY.title;p.textContent=SAY.put;again.textContent=SAY.again;again.onclick=ring;
+row.append(btn(SAY.ready,()=>{p.textContent=SAY.how;dots.hidden=again.hidden=false;row.replaceChildren(...['left','both','right'].map(s=>btn(SAY[s],()=>answer(s))));deal();ring()}));
 })();
 </script>
 </body></html>
