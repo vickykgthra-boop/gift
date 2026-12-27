@@ -124,7 +124,7 @@ main{pointer-events:none}main>*{pointer-events:auto}#say,#count{pointer-events:n
 .xtop h1 i{display:inline-block;font-style:normal;opacity:0}
 .titled .xtop h1 i{animation:letter .7s calc(.15s + var(--n)*.08s) cubic-bezier(.3,1.6,.5,1) both}
 @keyframes letter{from{opacity:0;transform:translateY(-26px) rotate(-14deg) scale(.5)}to{opacity:1;transform:none}}
-#xhint{margin:10px auto 0;padding:0 20px;min-height:1.2em;font-weight:700;font-size:clamp(23px,3.3vh,32px);line-height:1.15;text-shadow:0 2px 12px #0b0a26;transition:opacity .4s}
+#xhint{text-wrap:balance;margin:10px auto 0;padding:0 20px;min-height:1.2em;font-weight:700;font-size:clamp(23px,3.3vh,32px);line-height:1.15;text-shadow:0 2px 12px #0b0a26;transition:opacity .4s}
 .xground{position:absolute;inset:0 0 auto;height:100vh;height:100dvh;transition:transform 2.6s cubic-bezier(.6,0,.5,1)}
 .xgone .xground{transform:translateY(85%)}.xgone .xtop{transform:translateY(-50vh);opacity:0}
 .stage{position:absolute;left:50%;bottom:6.5vh;height:var(--th);aspect-ratio:400/540;transform:translateX(-50%)}
@@ -326,7 +326,7 @@ main{pointer-events:none}main>*{pointer-events:auto}#say,#count{pointer-events:n
 <script>
 (()=>{
 // ---------------- SETTINGS ----------------
-const HER_NAME='';                  // her name or nickname; '' to leave it out
+const HER_NAME='Titli\u00a0🦋';                  // her name or nickname; '' to leave it out
 const NEXT_PAGE='story.html';       // page 2: our stages of love (then convert.html)
 const XMAS={                        // the Christmas opening, before the moon
   title:'Merry Christmas',
