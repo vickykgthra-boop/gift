@@ -290,7 +290,7 @@ if('mediaSession' in navigator)try{navigator.mediaSession.setActionHandler('paus
 // after the closing line, the way to the last page (also if a phone never let the song play)
 const SHOW_SKIP=false;               // the skip button. hidden: drag down with three fingers instead (swipe.js)
 // it opens inside this page, so that its song can start with her tap (phones need that)
-const NEXT_PAGE='last.html?v=6',LAST_SONG='last/song.mp3',onward=$('#onward');let lastPage=null,lastReady=false;
+const NEXT_PAGE='last.html?v=7',LAST_SONG='last/song.mp3',onward=$('#onward');let lastPage=null,lastReady=false;
 const lastSong=window.lastSong=new Audio();lastSong.preload='auto';lastSong.src=LAST_SONG;
 function openLast(){lastPage=document.createElement('iframe');lastPage.title='The last page';lastPage.allow='autoplay';lastPage.src=NEXT_PAGE+'#wait';body.append(lastPage)}
 addEventListener('message',e=>{if(lastPage&&e.source===lastPage.contentWindow&&e.data==='ready')lastReady=true});
