@@ -327,7 +327,7 @@ main{pointer-events:none}main>*{pointer-events:auto}#say,#count{pointer-events:n
 (()=>{
 // ---------------- SETTINGS ----------------
 const HER_NAME='Titli\u00a0🦋';                  // her name, shown once: inside the star heart
-const NEXT_PAGE='story.html?v=11';       // page 2: our stages of love (then convert.html)
+const NEXT_PAGE='story.html?v=12';       // page 2: our stages of love (then convert.html)
 const XMAS={                        // the Christmas opening, before the moon
   title:'Merry Christmas',
   plain:'just an ordinary night…',   // written on the plain paper page
@@ -336,7 +336,7 @@ const XMAS={                        // the Christmas opening, before the moon
   look:'oh! he forgot something!',
   gift:'this one is for you. open it!'
 };
-const SHOW_SKIP=true;               // the skip button, for checking page 2. set to false before gifting
+const SHOW_SKIP=false;               // the skip button. hidden: drag down with three fingers instead (swipe.js)
 const LINES=[                       // what the moon says, one tap at a time
   {t:"mmh… five more minutes…",mood:'sleep'},
   {t:"oh! it's you!",mood:'wow',hop:1},
@@ -628,4 +628,5 @@ function openGift(){
 requestAnimationFrame(draw);
 })();
 </script>
+<script src="swipe.js"></script>
 </body></html>

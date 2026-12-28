@@ -100,8 +100,8 @@ const LYRICS=[
  [42.1,[37.05,'मैं'],[37.3,'रंग'],[37.8,'शरबतों'],[39.05,'का,'],[39.3,'तू'],[39.6,'मीठे'],[40.2,'घाट'],[41,'का'],[41.25,'पानी']]];
 const PEN_SOUND=1;                       // how loud the nib is on the paper. 0 = silent
 const STAYS=3;                           // the line left glowing in the window when the song is over: take this promise
-const SHOW_SKIP=true;                    // the skip button, for checking. set to false before gifting
-const AGAIN='Samje? Nhi Samje?',LETTER='letter.html?v=11';   // the last button: back to the letters
+const SHOW_SKIP=false;               // the skip button. hidden: drag down with three fingers instead (swipe.js)
+const AGAIN='Samje? Nhi Samje?',LETTER='letter.html?v=12';   // the last button: back to the letters
 const PACE=1;                            // bigger = slower writing
 
 const $=q=>document.querySelector(q),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,stack=$('#stack'),turn=$('#turn');
@@ -142,7 +142,7 @@ const park=()=>{const r=stack.getBoundingClientRect(),side=W-r.right>150;goal.x=
 // ---- time ----
 let last=0;const live=new Set();
 function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;for(const f of[...live])f(dt);const k=1-Math.exp(-dt*(goal.lift>.5?9:30));for(const c of['x','y','lift'])nib[c]+=(goal[c]-nib[c])*k;drawPen();motes(dt);requestAnimationFrame(loop)}
-let rush=false;                          // skip: everything on the way finishes at once
+let hop=false,rush=false;                          // skip: everything on the way finishes at once
 const run=(s,f)=>rush?(f&&f(1),Promise.resolve()):new Promise(r=>{let t=0;const g=dt=>{t+=rush?s:dt;const u=Math.min(1,t/s);f&&f(u);if(u===1){live.delete(g);r()}};live.add(g)});
 const at=(x,y,l=0)=>{goal.x=x;goal.y=y;goal.lift=l};
 
@@ -207,14 +207,14 @@ let lineNo=-1;function setLine(n,all){lineNo=n;lyric.classList.remove('out');lyr
 const sx=strings.getContext('2d');let shake=0,litWas=0,sT=0;
 function drawStrings(dt){sT+=dt;shake*=Math.exp(-dt*2.2);const w=lyricBox.clientWidth,h=lyricBox.clientHeight,k=Math.min(2,devicePixelRatio||1);if(strings.width!==Math.round(w*k)){strings.width=Math.round(w*k);strings.height=Math.round(h*k)}sx.setTransform(k,0,0,k,0,0);sx.clearRect(0,0,w,h);
   for(let j=0;j<3;j++){const y=h*.84+(j-1)*6,a=(calm?0:.6+shake*4.5)*(1-j*.2);for(const[lw,al]of[[4,.12],[1,.8]]){sx.lineWidth=lw;sx.strokeStyle=`rgba(255,205,120,${al})`;sx.beginPath();for(let x=16;x<=w-16;x+=4){const u=(x-16)/(w-32),e=Math.sin(u*Math.PI);sx.lineTo(x,y+e*a*Math.sin(u*(9+j*4)*Math.PI+sT*(j%2?-15:13)))}sx.stroke()}}}
-async function sing(){live.add(drawStrings);lyricBox.classList.add('open');park();await run(1.5);rush=false;kept=0;const over=new Promise(r=>endSong=r);singing=true;tune.muted=false;try{tune.currentTime=0}catch(e){}
+async function sing(){live.add(drawStrings);lyricBox.classList.add('open');park();await run(1.5);if(rush){setLine(STAYS,true);return}kept=0;const over=new Promise(r=>endSong=r);singing=true;tune.muted=false;try{tune.currentTime=0}catch(e){}
   const follow=()=>{const t=tune.currentTime+.08;let n=-1;LYRICS.forEach((l,i)=>{if(t>=l[1][0]-.1)n=i});if(n<0||(tune.paused&&t<.1))return;if(n!==lineNo){setLine(n);litWas=0}let lit=0;for(const s of lyric.children){const on=t>=s.at;s.classList.toggle('on',on);lit+=on}if(lit>litWas)shake=1;litWas=lit;const nx=LYRICS[n+1];lyric.classList.toggle('out',!!nx&&nx[1][0]-t<.3&&t>LYRICS[n][0]-.1)};
   live.add(follow);playTune();await over;endSong=null;singing=false;live.delete(follow);tune.pause();hear.hidden=true;lyric.classList.add('out');await run(.6);setLine(STAYS,true);shake=.6;await run(.9)}
 const called=()=>framed?new Promise(r=>{addEventListener('message',e=>{if(e.data==='begin')r()});parent.postMessage('ready','*')}):Promise.resolve();
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
-const pressed=()=>new Promise(r=>{rush=false;turn.classList.add('on');turn.onclick=()=>{turn.onclick=null;turn.classList.remove('on');r()}});
-const skipB=$('#skip');skipB.hidden=!SHOW_SKIP;skipB.onclick=()=>{if(endSong)endSong();else if(turn.onclick)turn.click();else rush=true};
+const pressed=()=>new Promise(r=>{rush=false;if(hop){hop=false;r();return}turn.classList.add('on');turn.onclick=()=>{turn.onclick=null;turn.classList.remove('on');r()}});
+const skipB=$('#skip');skipB.hidden=!SHOW_SKIP;skipB.onclick=()=>{if(turn.onclick){if(!turn.classList.contains('ask'))turn.click();return}hop=rush=true;if(endSong)endSong()};   // each skip goes on to the next sheet
 (async()=>{try{await Promise.race([Promise.all(['30px "La Belle Aurore"','60px "Pinyon Script"'].map(f=>document.fonts.load(f,'Vaibhavi'))),new Promise(r=>setTimeout(r,4000))])}catch(e){}
   layout();addEventListener('resize',layout);park();Object.assign(nib,goal);if(calm)$('#pen').style.opacity=0;await called();wakePen();requestAnimationFrame(loop);document.body.classList.add('open');
   if(!calm)stack.animate([{transform:'perspective(1400px) translateY(-55vh) rotateX(58deg) rotateZ(-7deg) scale(1.15)',opacity:0},{transform:'perspective(1400px) translateY(8px) rotateX(-3deg) rotateZ(.6deg) scale(1.01)',opacity:1,offset:.72},{transform:'none',opacity:1}],{duration:2300,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'});await run(2.5);
@@ -225,4 +225,5 @@ const skipB=$('#skip');skipB.hidden=!SHOW_SKIP;skipB.onclick=()=>{if(endSong)end
   sign.classList.add('on');document.body.classList.add('finished');
   await run(2.2);rush=false;turn.textContent=AGAIN;turn.classList.add('ask','on');turn.onclick=()=>{turn.onclick=null;document.body.classList.remove('open');setTimeout(()=>{(framed?parent:window).location.href=LETTER},1900)}})();
 </script>
+<script src="swipe.js"></script>
 </body></html>

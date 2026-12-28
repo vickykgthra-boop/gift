@@ -109,8 +109,8 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
 <script>
 (()=>{
 // ---------------- SETTINGS ----------------
-const NEXT_PAGE='convert.html?v=9';     // her eyes
-const SHOW_SKIP=true;               // the skip button, for checking. set to false before gifting
+const NEXT_PAGE='convert.html?v=10';     // her eyes
+const SHOW_SKIP=false;               // the skip button. hidden: drag down with three fingers instead (swipe.js)
 const QUESTION='want to hear something which I feel about us?',YES='yes',NO='no';
 const TITLE_ONE='To begin with…',TITLE_TWO='My intentions with you';
 const TO_SECOND='one more thing…',TO_END="show me what's missing";
@@ -246,7 +246,7 @@ if('mediaSession' in navigator)try{const now=()=>body.classList.contains('b')?B.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){A.a.pause();B.a.pause()}});
 function leave(){body.classList.add('leaving');B.stop();setTimeout(()=>location.href=NEXT_PAGE,1700)}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});   // coming back from her eyes starts this page afresh
-const skip=$('#skip');skip.hidden=!SHOW_SKIP;skip.onclick=()=>{const c=body.classList;c.contains('ask')?yes.onclick():c.contains('a')?A.skip():B.skip()};
+const skip=$('#skip');skip.hidden=!SHOW_SKIP;skip.onclick=()=>{const c=body.classList;c.contains('ask')?yes.onclick():c.contains('a')?(A.stop(),show('b'),B.start()):leave()};
 
 // ---------- the air: stars, warm dust, and soft tree lights ----------
 const cv=$('#fx'),c=cv.getContext('2d'),T=6.2832,rnd=(a,b)=>a+Math.random()*(b-a);let w,h,last=0,dust=[];
@@ -261,4 +261,5 @@ function draw(t){requestAnimationFrame(draw);t/=1000;const dt=Math.min(.05,t-las
 requestAnimationFrame(draw);
 })();
 </script>
+<script src="swipe.js"></script>
 </body></html>
