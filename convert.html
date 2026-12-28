@@ -32,11 +32,12 @@ button:focus-visible{outline:2px solid #cfae7c;outline-offset:2px}
 </style></head>
 <body>
 <canvas id="room" aria-hidden="true"></canvas>
-<canvas id="ascii-eyes" role="img" aria-label="A framed picture made of the words I love you"></canvas>
+<canvas id="ascii-eyes" role="img" aria-label="A framed picture made of the words I love you, in 130 languages"></canvas>
 <div class="dark"></div><div class="glass"></div><canvas id="dust" aria-hidden="true"></canvas>
 <button id="pull">draw the silk away</button>
 <canvas id="silk" aria-hidden="true"></canvas>
 <div id="words"><div id="ask"><p class="one"></p><p class="two"></p></div><p id="sub" lang="hi"></p><button id="onward">one last page</button></div><button id="skip" hidden>skip to the last page</button><div id="veil"></div>
+<script src="love_languages.js"></script>
 <script src="her_eyes_video.js"></script>
 <script>
 (()=>{
@@ -81,17 +82,30 @@ const ROWS=Math.round(COLS*(cy1-cy0)/(cx1-cx0)*CW/CH),ART_H=ROWS*CH,H=ART_H,CX=W
 $('#ask .one').textContent=ASK[0];$('#ask .two').textContent=ASK[1];
 
 // ---------- one particle per letter of the grid; each comes out of the nearest of the 64 lines ----------
-const uniq=[...new Set(MSG.replace(/ /g,''))],POS=Object.fromEntries(uniq.map((c,i)=>[c,i]));
-const cells=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const s=(c+r*4)%MSG.length,L=MSG[s];if(L===' ')continue;
-  const x=c*CW+CW/2,y=r*CH+CH/2,gx=Math.min(7,Math.floor(x/(W/8))),gy=Math.min(7,Math.floor(y/(H/8)));
-  cells.push({i:r*COLS+c,g:POS[L],x,y,sx:(gx+.5)*W/8+(s-4.5)*8,sy:(gy+.5)*H/8,d:Math.hypot((x-CX)/CX,(y-CY)/CY)/1.42,tw:Math.random()*6.283})}
+// mostly English, with "I love you" in 129 other languages scattered evenly between
+const uniq=[],POS={},WIDE='"Nirmala UI","Kohinoor Devanagari","Noto Sans",sans-serif';   // uniq: every little picture a cell can show, a letter or a slice of joined-up writing
+const letterOf=ch=>POS[ch]??(POS[ch]=uniq.push({ch})-1);
+const meter=document.createElement('canvas').getContext('2d');
+const SAY=(typeof LOVE==='undefined'?[]:LOVE).map(([name,w])=>{const t=w.normalize('NFC');
+  if(/^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Armenian}\p{M}\s'ʻ-]+$/u.test(t))return{name,g:(t.toUpperCase().match(/\P{M}\p{M}*/gu)||[]).map(c=>c===' '?-1:letterOf(c))};
+  let f=FS*.98;meter.font=`bold ${f}px ${FONT},${WIDE}`;const w0=meter.measureText(t).width,n=Math.max(2,Math.ceil(w0/CW));return{name,g:Array.from({length:n},(_,j)=>uniq.push({t,f,j,n})-1)}});
+{let q=7;for(let j=SAY.length-1;j>0;j--){q=(q*16807)%2147483647;const o=q%(j+1);[SAY[j],SAY[o]]=[SAY[o],SAY[j]]}}   // mixed, the same way every time
+const cells=[];{const total=ROWS*COLS,all=SAY.length,eng=[...MSG].map(c=>c===' '?-1:letterOf(c));let at=0,said=0;
+  const put=(g,s)=>{if(g>=0){const r=Math.floor(at/COLS),c=at%COLS,x=c*CW+CW/2,y=r*CH+CH/2,gx=Math.min(7,Math.floor(x/(W/8))),gy=Math.min(7,Math.floor(y/(H/8)));
+    cells.push({i:at,g,x,y,sx:(gx+.5)*W/8+(s-4.5)*8,sy:(gy+.5)*H/8,d:Math.hypot((x-CX)/CX,(y-CY)/CY)/1.42,tw:Math.random()*6.283})}at++};
+  while(at<total){if(SAY.length&&(said+.5)/all<=at/(total*.985)){const room=COLS-at%COLS,k=SAY.findIndex(p=>p.g.length<=room);if(k>=0){const p=SAY.splice(k,1)[0];p.g.forEach((g,j)=>put(g,j/p.g.length*9));if(at%COLS)put(-1);said++;if(SAY.length&&(said+.5)/all<=at/(total*.985)-.02)continue}}
+    for(let s=0;s<eng.length&&at<total;s++)put(eng[s],s)}
+  cv.dataset.languages=said+1}
 const N=cells.length;
 
 // ---------- sizes ----------
 let k=1,mask,mx,art,ax,atlas,GW=Math.ceil(CW)+6,GH=CH+6,vw,vh,box,dpr;
 const hueC=document.createElement('canvas'),hx=hueC.getContext('2d');hueC.width=COLS;hueC.height=ROWS;
 const undC=document.createElement('canvas'),ux=undC.getContext('2d');undC.width=COLS*2;undC.height=ROWS*2;
-function makeAtlas(c){c.width=Math.ceil(GW*uniq.length*k);c.height=Math.ceil(GH*k);const a=c.getContext('2d');a.font=`bold ${FS*k}px ${FONT}`;a.fillStyle='#fff';a.textAlign='center';a.textBaseline='middle';uniq.forEach((ch,i)=>a.fillText(ch,(i*GW+GW/2)*k,(GH/2+.5)*k))}
+let aw=1,ah=1;                         // one picture in the atlas, in real pixels
+function makeAtlas(c){aw=Math.ceil(GW*k);ah=Math.ceil(GH*k);c.width=aw*64;c.height=ah*Math.ceil(uniq.length/64);const a=c.getContext('2d');a.fillStyle='#fff';a.textAlign='center';a.textBaseline='middle';
+  uniq.forEach((u,i)=>{const x=(i%64)*aw+aw/2,y=(i>>6)*ah+(GH/2+.5)*k;if(u.ch){a.font=`bold ${FS*k}px ${FONT}`;a.fillText(u.ch,x,y);return}
+    a.save();a.beginPath();a.rect(x-CW*k/2,(i>>6)*ah,CW*k,ah);a.clip();a.font=`bold ${u.f*k}px ${FONT},${WIDE}`;a.fillText(u.t,x+((u.n-1)/2-u.j)*CW*k,y);a.restore()})}
 function layout(){vw=innerWidth;vh=body.clientHeight;dpr=Math.min(devicePixelRatio||1,2.5);
   const low=vh<480,tall=vh>vw,under=low?84:tall?Math.max(142,vh*.19):Math.max(120,vh*.165),f=tall?.085:.092,top=low?8:tall?vh*.035:14;
   const aw=Math.min((vw-(tall?26:60))/(1+2*f),(vh-under-top)/(H/W+2*f),1100),ah=aw*H/W,fw=aw*f,free=vh-under-top-ah-2*fw;
@@ -103,7 +117,7 @@ function layout(){vw=innerWidth;vh=body.clientHeight;dpr=Math.min(devicePixelRat
   k=clamp(box.w*(devicePixelRatio||1)/W,1,2.5);cv.width=Math.round(W*k);cv.height=Math.round(H*k);ctx.setTransform(k,0,0,k,0,0);
   const off=c=>{c=c||document.createElement('canvas');c.width=cv.width;c.height=cv.height;return c};mask=off(mask);mx=mask.getContext('2d');mx.setTransform(k,0,0,k,0,0);art=off(art);ax=art.getContext('2d');ax.setTransform(k,0,0,k,0,0);
   makeAtlas(atlas=atlas||document.createElement('canvas'));sprites()}
-const glyph=(g,x,y)=>mx.drawImage(atlas,g*GW*k,0,GW*k,GH*k,x-GW/2,y-GH/2,GW,GH);
+const glyph=(g,x,y)=>mx.drawImage(atlas,(g&63)*aw,(g>>6)*ah,aw,ah,x-aw/k/2,y-GH/2,aw/k,ah/k);
 
 // "I love you", drawn once at each size it will be needed
 let phrase=[],em=4;
@@ -276,7 +290,7 @@ if('mediaSession' in navigator)try{navigator.mediaSession.setActionHandler('paus
 // after the closing line, the way to the last page (also if a phone never let the song play)
 const SHOW_SKIP=true;                    // the skip button, for checking. set to false before gifting
 // it opens inside this page, so that its song can start with her tap (phones need that)
-const NEXT_PAGE='last.html?v=4',LAST_SONG='last/song.mp3',onward=$('#onward');let lastPage=null,lastReady=false;
+const NEXT_PAGE='last.html?v=5',LAST_SONG='last/song.mp3',onward=$('#onward');let lastPage=null,lastReady=false;
 const lastSong=window.lastSong=new Audio();lastSong.preload='auto';lastSong.src=LAST_SONG;
 function openLast(){lastPage=document.createElement('iframe');lastPage.title='The last page';lastPage.allow='autoplay';lastPage.src=NEXT_PAGE+'#wait';body.append(lastPage)}
 addEventListener('message',e=>{if(lastPage&&e.source===lastPage.contentWindow&&e.data==='ready')lastReady=true});
