@@ -10,8 +10,9 @@
 :root{--cream:#ffeed6;--gold:#ffd58a;--ink:#17122f}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#120d26}
-body{position:relative;height:100vh;height:100dvh;overflow:hidden;color:var(--cream);font-family:Gaegu,"Comic Sans MS","Chalkboard SE",cursive;
-  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html{overflow:hidden;overscroll-behavior:none;touch-action:pan-y}   /* the page never slides sideways */
+body{position:relative;height:100vh;height:100dvh;overflow:hidden;overflow:clip;color:var(--cream);font-family:Gaegu,"Comic Sans MS","Chalkboard SE",cursive;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
 .bg,#fx{position:absolute;inset:0;width:100%;height:100%}.bg{opacity:0;transition:opacity 1.8s}#fx{pointer-events:none}
 #bgAsk{background:linear-gradient(#070718,#1b1640 60%,#3a2656)}
 #bgA{background:radial-gradient(ellipse at 50% 42%,#6d4450 0%,#3d2842 45%,#1c142c 100%)}
@@ -109,7 +110,8 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:4px}
 <script>
 (()=>{
 // ---------------- SETTINGS ----------------
-const NEXT_PAGE='convert.html?v=12';     // her eyes
+const AFTER_NEXT='last.html?v=9';
+const NEXT_PAGE='convert.html?v=13';     // her eyes
 const SHOW_SKIP=false;               // the skip button. hidden: drag down with three fingers instead (swipe.js)
 const QUESTION='want to hear something which I feel about us?',YES='yes',NO='no';
 const TITLE_ONE='To begin with…',TITLE_TWO='My intentions with you';
@@ -239,8 +241,12 @@ function chapter(sec,data,whole,label,next){
     stop(){live=false;a.pause()}}}
 const show=c=>{body.classList.remove('ask','a','b','playing');body.classList.add(c,'idle')};
 const B=chapter('#B',INTENTIONS,true,TO_END,leave);
-const A=chapter('#A',LETTER,false,TO_SECOND,()=>{A.stop();show('b');B.start()});
-yes.onclick=()=>{if(!body.classList.contains('ask'))return;A.unlock();B.unlock();show('a');A.start()};
+const A=chapter('#A',LETTER,false,TO_SECOND,()=>{A.stop();show('b');B.start();fetchNext()});
+yes.onclick=()=>{if(!body.classList.contains('ask'))return;A.unlock();B.unlock();show('a');A.start();setTimeout(fetchNext,15000)};
+// while the letters are being read, the next pages are quietly brought in, so her picture opens at once
+let fetched=false;async function fetchNext(){if(fetched||!/^http/.test(location.protocol))return;fetched=true;const get=u=>fetch(u).then(r=>r.blob()).catch(()=>null),page=async u=>{const b=await get(u);if(!b)return;const m=(await b.text()).match(/https:\/\/fonts\.googleapis\.com\/css2[^"]+/);if(m){const l=document.createElement('link');l.rel='stylesheet';l.href=m[0].replace(/&amp;/g,'&');document.head.append(l);await new Promise(r=>{l.onload=l.onerror=r})}};
+  await get('her_eyes_video.js');await page(NEXT_PAGE);await get('love_languages.js');await get('eyes/rab.mp3');await page(AFTER_NEXT);await get('last/song.mp3');
+  for(const[f,t]of[['italic 500 20px "Cormorant Garamond"','I love you'],['20px "Tiro Devanagari Hindi"','तेरा साया'],['20px "La Belle Aurore"','If you'],['20px "Pinyon Script"','V']])document.fonts.load(f,t).catch(()=>{})}
 // other apps on the device may tell the browser to stop its sound: ignore that while she is on this page, the button on the page still pauses
 if('mediaSession' in navigator)try{const now=()=>body.classList.contains('b')?B.a:A.a;navigator.mediaSession.setActionHandler('pause',()=>{if(document.hidden)now().pause()});navigator.mediaSession.setActionHandler('play',()=>{if(!body.classList.contains('ask'))now().play().catch(()=>{})})}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){A.a.pause();B.a.pause()}});

@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=La+Belle+Aurore&family=Pinyon+Script&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#0d0a09}
+html{overflow:hidden;overscroll-behavior:none}html,body{touch-action:none}
 body{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #desk{position:absolute;inset:0;background-color:#1a100c;background-image:
  radial-gradient(70% 62% at 50% 42%,#ffb56a2e,#0000 72%),radial-gradient(95% 90% at 50% 45%,#0a060433 20%,#050302e6 100%),linear-gradient(#0a060477,#0a060477),
@@ -64,6 +65,10 @@ body{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select
 #pen,#dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #pen{z-index:5;transition:opacity 1s}
 #turn{position:absolute;left:50%;transform:translateX(-50%);z-index:6;height:44px;padding:0 24px;border:0;background:none;color:#f0d3a0;font:italic 500 23px "Cormorant Garamond",Georgia,serif;letter-spacing:.02em;white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
+#hint{position:absolute;transform:translateX(-50%);z-index:6;height:44px;display:flex;align-items:center;gap:12px;color:#f0d3a0;font:italic 500 23px "Cormorant Garamond",Georgia,serif;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .8s}#hint.on{opacity:1}
+#hint svg{width:34px;height:14px;fill:none;stroke:#f0d3a0;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;animation:slide 1.9s ease-in-out infinite}@keyframes slide{0%{transform:translateX(9px);opacity:0}35%{opacity:1}100%{transform:translateX(-11px);opacity:0}}
+.sheet.lift{animation:lift 3.8s ease-in-out .5s infinite}@keyframes lift{0%,55%,100%{transform:rotateY(0)}72%{transform:rotateY(-9deg)}84%{transform:rotateY(-2deg)}}
+.sheet.drag{transition:none;animation:none}
 #turn.on{opacity:1;visibility:visible}
 #turn.ask{height:46px;padding:0 30px 3px;border-radius:99px;font-size:24px;color:#3a2206;background:linear-gradient(#ffeeb8,#e0ae4b 48%,#c28a2c 52%,#e9bf62);box-shadow:inset 0 1px 0 #fff9,inset 0 0 0 2px #8a5a1466,0 3px 0 #7a4d12,0 8px 18px #000a;animation:breathe 3.2s ease-in-out infinite;transition:opacity .8s,visibility .8s,transform .15s}#turn.ask:active{transform:translateX(-50%) translateY(3px);box-shadow:inset 0 2px 5px #7a4d12,0 0 0 #7a4d12}@keyframes breathe{50%{filter:brightness(1.1) drop-shadow(0 0 12px #ffc05a88)}}
 @media (max-height:480px){#turn.ask{height:36px;font-size:21px;margin-top:3px}}
@@ -90,7 +95,8 @@ body{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select
  <g id="p1"><g clip-path="url(#cf)"><use href="#whole"/></g></g><g id="p2"><g clip-path="url(#cb)"><use href="#whole"/></g></g>
 </svg>
 <canvas id="dust" aria-hidden="true"></canvas>
-<button id="turn">turn the page</button>
+<div id="hint"><svg viewBox="0 0 34 14" aria-hidden="true"><path d="M33 7H2M8 1 2 7l6 6"/></svg><span>slide left to turn</span></div>
+<button id="turn"></button>
 <button id="skip" hidden>skip</button>
 <div id="veil"></div>
 <script>
@@ -120,7 +126,7 @@ const PEN_SOUND=.8;                      // how loud the writing is. 0 = silent
 const SNAP_SOUND=.6;                     // how loud the pen breaks. 0 = silent
 const STAYS=3;                           // the line left glowing in the window when the song is over: take this promise
 const SHOW_SKIP=false;               // the skip button. hidden: drag down with three fingers instead (swipe.js)
-const AGAIN='Samje? Nhi Samje?',LETTER='letter.html?v=14';   // the last button: back to the letters
+const AGAIN='Samje? Nhi Samje?',LETTER='letter.html?v=15';   // the last button: back to the letters
 const PACE=1;                            // bigger = slower writing
 
 const $=q=>document.querySelector(q),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,stack=$('#stack'),turn=$('#turn');
@@ -161,14 +167,14 @@ cover.innerHTML=`<div class="lid"><svg viewBox="0 0 300 420" preserveAspectRatio
 const board=el('div','board'),ribbon=el('div','ribbon'),block=el('div','block'),rings=el('div','rings');stack.append(board,ribbon,block,cover,rings);
 let leaf=-1;                             // the page she is on; -1 = the diary is still shut
 function near(){sheets.forEach((s,i)=>{s.style.visibility=i>=leaf-2&&i<=leaf+1?'visible':'hidden'})}
-function turnLeaf(){const s=leaf<0?cover:sheets[leaf];s.style.zIndex=leaf<0?40:50+leaf;s.classList.add('turned');leaf++;near()}
+function turnLeaf(){const s=leaf<0?cover:sheets[leaf];s.style.zIndex=leaf<0?40:50+leaf;s.classList.add('turned');s.classList.remove('drag','lift');s.style.transform='';leaf++;near()}
 near();
 
 // ---- fit the paper and the writing to any screen ----
 let W,H,SC=1,shut=0;const GUT=14;
 function layout(){W=innerWidth;H=innerHeight;const low=H<480,foot=low?48:Math.max(66,H*.092),top=low?11:Math.max(22,H*.05),spread=!low&&W>=900&&W/H>1.3,rim=low?6:9;
   const h=Math.min(H-foot-top,780),w=spread?Math.min((W-190)/2,h*.95):low?Math.min(W-130,860):Math.min(W-39,Math.max(560,h*.8)),x=spread?W/2:low?Math.max(58,(W-w)/2):Math.max(24,(W-w)/2+5),y=low?top:Math.max(top,(H-foot-h)/2);
-  Object.assign(stack.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});stack.style.setProperty('--rim',rim+'px');shut=spread?-w/2:0;if(leaf<0)stack.style.transform=`translateX(${shut}px)`;turn.style.left=x+w/2+'px';turn.style.top=Math.min(H-44,y+h+(low?0:rim+5))+'px';
+  Object.assign(stack.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});stack.style.setProperty('--rim',rim+'px');shut=spread?-w/2:0;if(leaf<0)stack.style.transform=`translateX(${shut}px)`;$('#hint').style.left=turn.style.left=x+w/2+'px';$('#hint').style.top=Math.min(H-44,y+h+(low?0:rim+5))+'px';turn.style.top=Math.min(H-44,y+h+(low?0:rim+5))+'px';
   const pad=low?[12,34]:[Math.max(20,h*.05),w<500?22:w*.09];stack.style.setProperty('--pad',pad[0]+'px '+pad[1]+'px '+pad[0]+'px '+(pad[1]+GUT)+'px');SC=Math.min(1,Math.max(.6,w/620));if(low)SC=.62;
   const ih=h-pad[0]*2,iw=w-pad[1]*2-GUT;let fs=36;const fits=(d)=>[...d.children].filter(c=>c.tagName!=='svg'&&c.tagName!=='I').reduce((a,c)=>a+(c===rest?Math.max(52,88*SC):c.offsetHeight),0)<=ih;
   for(;fs>13;fs-=.5){stack.style.setProperty('--fs',fs+'px');if(sheets.slice(0,-1).every(s=>s===songP.s||fits(s.firstChild)))break}
@@ -275,8 +281,19 @@ async function sing(){live.add(drawStrings);lyricBox.classList.add('open');park(
 const called=()=>framed?new Promise(r=>{addEventListener('message',e=>{if(e.data==='begin')r()});parent.postMessage('ready','*')}):Promise.resolve();
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
-const pressed=()=>new Promise(r=>{rush=false;if(hop){hop=false;r();return}turn.classList.add('on');turn.onclick=()=>{turn.onclick=null;turn.classList.remove('on');r()}});
-const skipB=$('#skip');skipB.hidden=!SHOW_SKIP;skipB.onclick=()=>{if(turn.onclick){if(!turn.classList.contains('ask'))turn.click();return}hop=rush=true;if(endSong)endSong()};   // each skip goes on to the next sheet
+// she turns the page herself: it follows her finger as she slides left, and falls back if she lets go too soon
+let turnNow=null;
+const pressed=()=>new Promise(r=>{rush=false;if(hop){hop=false;r();return}
+  const s=sheets[leaf],hint=$('#hint'),on=[];let from=null,u=0,seen=[];const listen=(t,f)=>{addEventListener(t,f);on.push([t,f])};
+  const bend=()=>{s.style.transform=`rotateY(${-178*u}deg)`},rest0=()=>{from=null;s.classList.remove('drag');s.style.zIndex=sheets.length-leaf;void s.offsetWidth;s.style.transform='';u=0};
+  const finish=()=>{turnNow=null;for(const[t,f]of on)removeEventListener(t,f);hint.classList.remove('on');if(s.classList.contains('drag')){s.classList.remove('drag');void s.offsetWidth}r()};
+  listen('pointerdown',e=>{if(!e.isPrimary||e.button){if(from!==null)rest0();return}from={x:e.clientX,y:e.clientY};seen=[[e.timeStamp,e.clientX]]});
+  listen('pointermove',e=>{if(from===null||!e.isPrimary)return;const dx=e.clientX-from.x;if(!s.classList.contains('drag')){if(dx>-7||Math.abs(dx)<Math.abs(e.clientY-from.y))return;s.classList.remove('lift');s.classList.add('drag');s.style.zIndex=80}
+    seen.push([e.timeStamp,e.clientX]);if(seen.length>6)seen.shift();u=Math.min(1,Math.max(0,-dx/Math.min(s.offsetWidth,430)));bend()});
+  const let_go=e=>{if(from===null||!e.isPrimary)return;if(!s.classList.contains('drag')){from=null;return}const a=seen[0],b=seen[seen.length-1],speed=(b[1]-a[1])/Math.max(1,b[0]-a[0]);if(e.type==='pointerup'&&(u>.28||(speed<-.35&&u>.05)))finish();else rest0()};
+  listen('pointerup',let_go);listen('pointercancel',let_go);listen('keydown',e=>{if(['ArrowRight','ArrowLeft','Enter',' '].includes(e.key))finish()});
+  turnNow=finish;hint.classList.add('on');if(!calm)s.classList.add('lift')});
+const skipB=$('#skip');skipB.hidden=!SHOW_SKIP;skipB.onclick=()=>{if(turnNow){turnNow();return}if(turn.classList.contains('ask'))return;hop=rush=true;if(endSong)endSong()};   // each skip goes on to the next sheet
 (async()=>{try{await Promise.race([Promise.all(['30px "La Belle Aurore"','60px "Pinyon Script"'].map(f=>document.fonts.load(f,'Vaibhavi'))),new Promise(r=>setTimeout(r,4000))])}catch(e){}
   layout();addEventListener('resize',layout);park();Object.assign(nib,goal);if(calm)$('#pen').style.opacity=0;await called();wakePen();requestAnimationFrame(loop);document.body.classList.add('open');
   const by=`translateX(${shut}px) perspective(1400px) `;if(!calm)stack.animate([{transform:by+'translateY(-60vh) rotateX(56deg) rotateZ(-8deg) scale(1.12)',opacity:0},{transform:by+'translateY(7px) rotateX(-3deg) rotateZ(.6deg) scale(1.01)',opacity:1,offset:.74},{transform:by+'translateY(0) rotateX(0deg) rotateZ(0deg) scale(1)',opacity:1}],{duration:2200,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'});await run(calm?.6:2.9);

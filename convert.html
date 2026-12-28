@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#0b0d14}
+html{overflow:hidden;overscroll-behavior:none;touch-action:pan-y}   /* the page never slides sideways */
 body{position:fixed;inset:0;overflow:hidden;color:#f3e4cf;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas,.dark,.glass{position:absolute;display:block}
 #room,#dust,#silk,.dark{left:0;top:0;width:100%;height:100%}
@@ -18,6 +19,7 @@ canvas,.dark,.glass{position:absolute;display:block}
 #words{position:absolute;left:0;right:0;z-index:4;text-align:center;padding:0 18px;pointer-events:none}
 #words p{margin:0;text-wrap:balance}
 #ask{transition:opacity 1.1s;padding-top:var(--hem,0)}#ask .one{font-size:clamp(24px,3.3vh,36px);line-height:1.2}#ask .two{margin-top:.35em;font-size:clamp(18px,2.5vh,23px);color:#cfae7c;letter-spacing:.02em;animation:breathe 3.6s ease-in-out infinite}@keyframes breathe{50%{opacity:.5}}
+#silk{opacity:0;transition:opacity .9s}.here #silk{opacity:1}
 .pulled #ask{opacity:0}
 #sub{position:absolute;left:0;right:0;top:0;padding:0 18px;font:400 clamp(21px,3.3vh,34px)/1.5 "Tiro Devanagari Hindi","Nirmala UI","Kohinoor Devanagari",serif;color:#f8e6cb;text-shadow:0 0 22px #e39a5c66,0 1px 3px #000;transition:opacity .45s}
 #sub.out{opacity:0}#sub span{opacity:0;filter:blur(5px);transition:opacity .55s,filter .55s}#sub span.on{opacity:1;filter:none}
@@ -38,7 +40,6 @@ button:focus-visible{outline:2px solid #cfae7c;outline-offset:2px}
 <canvas id="silk" aria-hidden="true"></canvas>
 <div id="words"><div id="ask"><p class="one"></p><p class="two"></p></div><p id="sub" lang="hi"></p><button id="onward">one last page</button></div><button id="skip" hidden>skip to the last page</button><div id="veil"></div>
 <script src="love_languages.js"></script>
-<script src="her_eyes_video.js"></script>
 <script>
 (()=>{
 // ---------------- SETTINGS ----------------
@@ -104,8 +105,10 @@ const hueC=document.createElement('canvas'),hx=hueC.getContext('2d');hueC.width=
 const undC=document.createElement('canvas'),ux=undC.getContext('2d');undC.width=COLS*2;undC.height=ROWS*2;
 let aw=1,ah=1;                         // one picture in the atlas, in real pixels
 function makeAtlas(c){aw=Math.ceil(GW*k);ah=Math.ceil(GH*k);c.width=aw*64;c.height=ah*Math.ceil(uniq.length/64);const a=c.getContext('2d');a.fillStyle='#fff';a.textAlign='center';a.textBaseline='middle';
+  const strip=document.createElement('canvas'),st=strip.getContext('2d');let last='';
   uniq.forEach((u,i)=>{const x=(i%64)*aw+aw/2,y=(i>>6)*ah+(GH/2+.5)*k;if(u.ch){a.font=`bold ${FS*k}px ${FONT}`;a.fillText(u.ch,x,y);return}
-    a.save();a.beginPath();a.rect(x-CW*k/2,(i>>6)*ah,CW*k,ah);a.clip();a.font=`bold ${u.f*k}px ${FONT},${WIDE}`;a.fillText(u.t,x+((u.n-1)/2-u.j)*CW*k,y);a.restore()})}
+    if(last!==u.t){last=u.t;strip.width=Math.ceil(u.n*CW*k)+2;strip.height=ah;st.font=`bold ${u.f*k}px ${FONT},${WIDE}`;st.fillStyle='#fff';st.textAlign='center';st.textBaseline='middle';st.fillText(u.t,u.n*CW*k/2,(GH/2+.5)*k)}
+    a.drawImage(strip,u.j*CW*k,0,CW*k,ah,x-CW*k/2,(i>>6)*ah,CW*k,ah)})}
 function layout(){vw=innerWidth;vh=body.clientHeight;dpr=Math.min(devicePixelRatio||1,2.5);
   const low=vh<480,tall=vh>vw,under=low?84:tall?Math.max(142,vh*.19):Math.max(120,vh*.165),f=tall?.085:.092,top=low?8:tall?vh*.035:14;
   const aw=Math.min((vw-(tall?26:60))/(1+2*f),(vh-under-top)/(H/W+2*f),1100),ah=aw*H/W,fw=aw*f,free=vh-under-top-ah-2*fw;
@@ -116,7 +119,8 @@ function layout(){vw=innerWidth;vh=body.clientHeight;dpr=Math.min(devicePixelRat
   $('.dark').style.background=`radial-gradient(ellipse ${box.w*.95}px ${box.h*1.05}px at 50% ${box.y+box.h/2}px,#05060a00 42%,#05060ae0 100%)`;
   k=clamp(box.w*(devicePixelRatio||1)/W,1,2.5);cv.width=Math.round(W*k);cv.height=Math.round(H*k);ctx.setTransform(k,0,0,k,0,0);
   const off=c=>{c=c||document.createElement('canvas');c.width=cv.width;c.height=cv.height;return c};mask=off(mask);mx=mask.getContext('2d');mx.setTransform(k,0,0,k,0,0);art=off(art);ax=art.getContext('2d');ax.setTransform(k,0,0,k,0,0);
-  makeAtlas(atlas=atlas||document.createElement('canvas'));sprites()}
+  if(lettersReady)letters()}
+let lettersReady=false;function letters(){makeAtlas(atlas=atlas||document.createElement('canvas'));sprites()}   // the heavy lettering is prepared once the silk is on the screen
 const glyph=(g,x,y)=>mx.drawImage(atlas,(g&63)*aw,(g>>6)*ah,aw,ah,x-aw/k/2,y-GH/2,aw/k,ah/k);
 
 // the line that doubles: it begins in English, and each time it splits one half keeps its language and the other finds a new one
@@ -129,7 +133,7 @@ const spoken=[{t:FIRST},...TONGUES.filter(n=>said[n]).map(n=>({t:low(said[n])}))
 {let q=0;const seen=new Set();GRID.forEach(([a,b],n)=>{for(let r=0;r<b;r++)for(let c=0;c<a;c++){const i=r*(8/b)*8+c*(8/a);if(!seen.has(i)){seen.add(i);who[i]=q%spoken.length;since[who[i]]??=n;q++}}})}
 const lang=(n,c,r)=>who[r*(8/GRID[n][1])*8+c*(8/GRID[n][0])];
 function sizeOf(n,L){const[a,b]=GRID[n],w=W/a,h=H/b,p=spoken[L];return Math.min(w*(n>4?.86:.8)/p.em,h*(L?.42:.5),150)}
-function sprites(){if(!k)return;const g0=document.createElement('canvas').getContext('2d');spoken.forEach((p,L)=>{const slant=/^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{M}\p{P}\s'ʻ]+$/u.test(p.t),font=s=>`${slant?'italic 500':'400'} ${s}px "Cormorant Garamond",${slant?'Georgia':'"Tiro Devanagari Hindi","Nirmala UI","Noto Serif"'},serif`;
+function sprites(){if(!k||!lettersReady)return;const g0=document.createElement('canvas').getContext('2d');spoken.forEach((p,L)=>{const slant=/^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{M}\p{P}\s'ʻ]+$/u.test(p.t),font=s=>`${slant?'italic 500':'400'} ${s}px "Cormorant Garamond",${slant?'Georgia':'"Tiro Devanagari Hindi","Nirmala UI","Noto Serif"'},serif`;
   g0.font=font(100);p.em=g0.measureText(p.t).width/100;const top=sizeOf(since[L]||0,L),end=sizeOf(6,L);p.pics=[];for(let s=top;;s/=2){const c=document.createElement('canvas'),g=c.getContext('2d'),pad=s*k*.5;c.width=Math.ceil(p.em*s*k+pad*2);c.height=Math.ceil(s*k*2.2);g.font=font(s*k);g.textBaseline='middle';g.textAlign='center';g.shadowColor='#ff9f5e';g.shadowBlur=s*k*.22;g.fillStyle='#fbe9d2';g.fillText(p.t,c.width/2,c.height/2);p.pics.push({c,s});if(s/2<end*.8)break}})}
 const place=(n,c,r,L)=>{const[a,b]=GRID[n],w=W/a,h=H/b;return[(c+.5)*w,(r+.5)*h,sizeOf(n,L)]};
 function line(L,x,y,s,a){if(a<=.01)return;const all=spoken[L].pics;let p=all[0];for(const q of all)if(q.s>=s-1)p=q;const z=s/p.s/k;ctx.globalAlpha=a;ctx.drawImage(p.c,x-p.c.width*z/2,y-p.c.height*z/2,p.c.width*z,p.c.height*z)}
@@ -140,7 +144,9 @@ function b64ToBlobUrl(d){const b=atob(d.split(',')[1]),u=new Uint8Array(b.length
 const v=document.createElement('video');
 v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';
 v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';   // iOS decodes more reliably when it's in the page
-document.body.appendChild(v);v.src=b64ToBlobUrl(HER_VIDEO);
+document.body.appendChild(v);
+// her video comes in the background: the wall, the frame and the silk do not wait for it
+(function bring(n){const s=document.createElement('script');s.src='her_eyes_video.js';s.onload=()=>{v.src=b64ToBlobUrl(HER_VIDEO);start();if(!ready&&!live){song.preload='auto';song.load()}};s.onerror=()=>{s.remove();if(n<8)setTimeout(bring,900+n*700,n+1)};document.head.append(s)})(0);
 const small=document.createElement('canvas');small.width=COLS;small.height=ROWS;const sx=small.getContext('2d',{willReadFrequently:true});
 const big=document.createElement('canvas');big.width=COLS*2;big.height=ROWS*2;const bx=big.getContext('2d',{willReadFrequently:true});
 const raw=[],rawU=[];let lastT=-1,done=false;
@@ -254,7 +260,7 @@ void main(){if(A>0.){gl_FragColor=vec4(0.,0.,0.,A);return;}
 function weave(){const ow=box.w+2*box.f,oh=box.h+2*box.f,cw=ow*1.05,ch=oh*1.05,x0=box.x-box.f-ow*.025,y0=box.y-box.f-box.f*.42,rx=cw*1.17/(NX-1),ry=ch/(NY-1),R=1/0;sx0=cw*1.17;sy0=ch;links=[];pins=[];free.fill(0);
   for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const n=j*NX+i,u=i/(NX-1),v=j/(NY-1);X[n*3]=x0+u*cw;X[n*3+1]=y0+v*ch;X[n*3+2]=box.f*(.55+.42*Math.sin(u*Math.PI*18+Math.sin(v*3+u*7)*.9)+.12*Math.sin(u*47+v*5));
     if(i<NX-1)links.push(n,n+1,rx,1);if(j<NY-1)links.push(n,n+NX,ry,1);if(i<NX-1&&j<NY-1){const q=Math.hypot(rx,ry);links.push(n,n+NX+1,q,.25,n+1,n+NX,q,.25)}if(i<NX-2)links.push(n,n+2,rx*2,.16);if(j<NY-2)links.push(n,n+2*NX,ry*2,.2)}
-  O.set(X);for(let q=0;q<=9;q++){const i=Math.round(q/9*(NX-1));pins.push({n:i,x:X[i*3],y:y0+(q%9?0:-2),z:box.f*.5});free[i]=1}for(let i=0;i<150;i++)step(1/60,0)}
+  O.set(X);for(let q=0;q<=9;q++){const i=Math.round(q/9*(NX-1));pins.push({n:i,x:X[i*3],y:y0+(q%9?0:-2),z:box.f*.5});free[i]=1}for(let i=0;i<34;i++)step(1/60,0)}   // it finishes settling as it fades in
 function step(dt,t){const g=vh*2.1*dt*dt,ow0=box.x-box.f,ow1=box.x+box.w+box.f,oh0=box.y-box.f,oh1=box.y+box.h+box.f,bz=box.f*.3,wind=loose?0:box.f*.0035*(1+2.2*Math.max(0,Math.sin(t*1.5))**6);
   for(let n=0;n<NP;n++){const a=n*3;for(let c=0;c<3;c++){const p=X[a+c],v=(p-O[a+c])*(loose?.994:.972);O[a+c]=p;X[a+c]=p+v}X[a+1]+=g;X[a+2]+=wind*Math.sin(t*1.9+X[a]*.013+X[a+1]*.009)-(loose?0:box.f*.0012)}
   for(let it=0;it<10;it++){for(let q=0;q<links.length;q+=4){const a=links[q]*3,b=links[q+1]*3,dx=X[b]-X[a],dy=X[b+1]-X[a+1],dz=X[b+2]-X[a+2],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1,f=(l-links[q+2])/l*.5*links[q+3];X[a]+=dx*f;X[a+1]+=dy*f;X[a+2]+=dz*f;X[b]-=dx*f;X[b+1]-=dy*f;X[b+2]-=dz*f}
@@ -285,11 +291,11 @@ function unhook(now){if(!pulledAt||loose)return;if(pins.length&&now-lastPin>55){
   if(!pins.length){loose=true;looseAt=now;setTimeout(()=>{held=null},650)}}
 
 // ---------- the song and its words ----------
-const song=new Audio();song.preload='auto';song.src=SONG;let ready=false,live=false,cur=-2,spans=[];const sub=$('#sub');
+const song=new Audio();song.preload='none';song.src=SONG;let ready=false,live=false,cur=-2,spans=[];const sub=$('#sub');
 function unlock(){if(v.paused&&!done)start();if(live&&song.paused&&!song.ended){song.play().catch(()=>{});return}if(ready||live)return;ready=true;const p=song.play();song.muted=true;p&&p.then(()=>{if(!live){song.pause();song.currentTime=0}song.muted=false}).catch(()=>{song.muted=false;ready=false})}   // phones only allow sound that began with her touch
 for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,unlock);
 let wanted=false,tries=0,sungAt=0;
-function sing(){live=wanted=true;sungAt=performance.now();song.muted=false;song.currentTime=0;song.play().catch(()=>{})}
+function sing(){live=wanted=true;sungAt=performance.now();song.muted=false;song.currentTime=0;song.play().catch(()=>{});setTimeout(()=>{if(lastSong.readyState===0&&!lastPage){lastSong.preload='auto';lastSong.load()}},9000)}
 // some browsers stop a song by themselves just after it starts: pick it up again, unless she paused it
 song.addEventListener('pause',()=>{if(wanted&&!song.ended&&!document.hidden&&tries<3&&performance.now()-sungAt<15000){tries++;setTimeout(()=>{if(wanted&&song.paused)song.play().catch(()=>{})},150)}});
 document.addEventListener('visibilitychange',()=>{if(!live)return;if(document.hidden)song.pause();else if(!song.ended)song.play().catch(()=>{})});
@@ -298,8 +304,8 @@ if('mediaSession' in navigator)try{navigator.mediaSession.setActionHandler('paus
 // after the closing line, the way to the last page (also if a phone never let the song play)
 const SHOW_SKIP=false;               // the skip button. hidden: drag down with three fingers instead (swipe.js)
 // it opens inside this page, so that its song can start with her tap (phones need that)
-const NEXT_PAGE='last.html?v=8',LAST_SONG='last/song.mp3',onward=$('#onward');let lastPage=null,lastReady=false;
-const lastSong=window.lastSong=new Audio();lastSong.preload='auto';lastSong.src=LAST_SONG;
+const NEXT_PAGE='last.html?v=9',LAST_SONG='last/song.mp3',onward=$('#onward');let lastPage=null,lastReady=false;
+const lastSong=window.lastSong=new Audio();lastSong.preload='none';lastSong.src=LAST_SONG;
 function openLast(){lastPage=document.createElement('iframe');lastPage.title='The last page';lastPage.allow='autoplay';lastPage.src=NEXT_PAGE+'#wait';body.append(lastPage)}
 addEventListener('message',e=>{if(lastPage&&e.source===lastPage.contentWindow&&e.data==='ready')lastReady=true});
 let endAt=0,sungFor=0;
@@ -333,11 +339,11 @@ function loop(now){requestAnimationFrame(loop);const s=now/1000,dt=Math.min(.05,
   if(loose&&!T1)T1=now+900;
   dust(calm?1:s);
   ctx.globalAlpha=1;ctx.fillStyle=BG;ctx.fillRect(0,0,W,H);if(!T1)return;
-  const t=(now-T1)/1000;if(t<0)return;
+  const t=(now-T1)/1000;if(t<0||!lettersReady)return;
   $('.dark').style.opacity=t>DIM?(herAt&&now-herAt>HOLD*1000?.62:1):0;
   if(!herAt&&t>=OPEN&&frames.length){herAt=now;sing();setTimeout(()=>body.classList.add('seen'),2600)}
   const h=herAt?(now-herAt)/1000:0;if(!herAt||h<WHOLE-.6)drawWords(t);if(herAt){drawHer(h);subtitles()}}
-requestAnimationFrame(loop);
+requestAnimationFrame(loop);requestAnimationFrame(()=>requestAnimationFrame(()=>{body.classList.add('here');setTimeout(()=>{lettersReady=true;letters()},420)}));
 })();
 </script>
 <script src="swipe.js"></script>
