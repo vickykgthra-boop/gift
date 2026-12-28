@@ -119,12 +119,20 @@ function layout(){vw=innerWidth;vh=body.clientHeight;dpr=Math.min(devicePixelRat
   makeAtlas(atlas=atlas||document.createElement('canvas'));sprites()}
 const glyph=(g,x,y)=>mx.drawImage(atlas,(g&63)*aw,(g>>6)*ah,aw,ah,x-aw/k/2,y-GH/2,aw/k,ah/k);
 
-// "I love you", drawn once at each size it will be needed
-let phrase=[],em=4;
-function sprites(){if(!k)return;phrase=[150,76,38,20].map(s=>{const c=document.createElement('canvas'),g=c.getContext('2d'),font=SERIF.replace('100px',s*k+'px')+',Georgia,serif';g.font=font;const w=g.measureText(FIRST).width,pad=s*k*.5;c.width=Math.ceil(w+pad*2);c.height=Math.ceil(s*k*2);g.font=font;g.textBaseline='middle';g.shadowColor='#ff9f5e';g.shadowBlur=s*k*.22;g.fillStyle='#fbe9d2';g.fillText(FIRST,pad,c.height/2);em=w/(s*k);return{c,s}})}
+// the line that doubles: it begins in English, and each time it splits one half keeps its language and the other finds a new one
+const TONGUES=['Hindi','Gujarati','French', 'Spanish','Punjabi','Japanese','Italian', 'Korean','Urdu','German','Marathi','Russian','Tamil','Portuguese','Arabic',
+ 'Bengali','Greek','Telugu','Mandarin Chinese','Turkish','Malayalam','Irish','Thai','Kannada','Polish','Swahili','Persian','Sanskrit','Dutch','Hebrew','Hawaiian','Vietnamese',
+ 'Odia','Swedish','Nepali','Zulu','Ukrainian','Sinhala','Welsh','Tagalog','Armenian','Romanian','Assamese','Icelandic','Georgian','Hungarian','Amharic','Indonesian','Czech','Khmer','Finnish','Konkani','Māori','Catalan','Bulgarian','Burmese','Danish','Maithili','Basque','Malagasy','Lao','Croatian','Samoan'];
 const GRID=[[1,1],[1,2],[2,2],[2,4],[4,4],[4,8],[8,8]];
-const place=(n,c,r)=>{const[a,b]=GRID[n],w=W/a,h=H/b;return[(c+.5)*w,(r+.5)*h,Math.min(w*.8/em,h*.5,150)]};
-function line(x,y,s,a){if(a<=.01)return;let p=phrase[0];for(const q of phrase)if(q.s>=s-1)p=q;const z=s/p.s/k;ctx.globalAlpha=a;ctx.drawImage(p.c,x-p.c.width*z/2,y-p.c.height*z/2,p.c.width*z,p.c.height*z)}
+const said=Object.fromEntries(typeof LOVE==='undefined'?[]:LOVE),low=w=>w===w.toUpperCase()&&w!==w.toLowerCase()&&/\p{Script=Latin}|\p{Script=Greek}/u.test(w)?w[0]+w.slice(1).toLocaleLowerCase(/İ/.test(w)?'tr':undefined):w;
+const spoken=[{t:FIRST},...TONGUES.filter(n=>said[n]).map(n=>({t:low(said[n])}))],who=new Uint8Array(64),since=[];
+{let q=0;const seen=new Set();GRID.forEach(([a,b],n)=>{for(let r=0;r<b;r++)for(let c=0;c<a;c++){const i=r*(8/b)*8+c*(8/a);if(!seen.has(i)){seen.add(i);who[i]=q%spoken.length;since[who[i]]??=n;q++}}})}
+const lang=(n,c,r)=>who[r*(8/GRID[n][1])*8+c*(8/GRID[n][0])];
+function sizeOf(n,L){const[a,b]=GRID[n],w=W/a,h=H/b,p=spoken[L];return Math.min(w*(n>4?.86:.8)/p.em,h*(L?.42:.5),150)}
+function sprites(){if(!k)return;const g0=document.createElement('canvas').getContext('2d');spoken.forEach((p,L)=>{const slant=/^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{M}\p{P}\s'ʻ]+$/u.test(p.t),font=s=>`${slant?'italic 500':'400'} ${s}px "Cormorant Garamond",${slant?'Georgia':'"Tiro Devanagari Hindi","Nirmala UI","Noto Serif"'},serif`;
+  g0.font=font(100);p.em=g0.measureText(p.t).width/100;const top=sizeOf(since[L]||0,L),end=sizeOf(6,L);p.pics=[];for(let s=top;;s/=2){const c=document.createElement('canvas'),g=c.getContext('2d'),pad=s*k*.5;c.width=Math.ceil(p.em*s*k+pad*2);c.height=Math.ceil(s*k*2.2);g.font=font(s*k);g.textBaseline='middle';g.textAlign='center';g.shadowColor='#ff9f5e';g.shadowBlur=s*k*.22;g.fillStyle='#fbe9d2';g.fillText(p.t,c.width/2,c.height/2);p.pics.push({c,s});if(s/2<end*.8)break}})}
+const place=(n,c,r,L)=>{const[a,b]=GRID[n],w=W/a,h=H/b;return[(c+.5)*w,(r+.5)*h,sizeOf(n,L)]};
+function line(L,x,y,s,a){if(a<=.01)return;const all=spoken[L].pics;let p=all[0];for(const q of all)if(q.s>=s-1)p=q;const z=s/p.s/k;ctx.globalAlpha=a;ctx.drawImage(p.c,x-p.c.width*z/2,y-p.c.height*z/2,p.c.width*z,p.c.height*z)}
 
 // ---------- read the video: play it once (muted, inline) and keep every frame ----------
 let frames=[],seq=[],FPS=30;
@@ -181,8 +189,8 @@ function drawWords(t){
   let n=0;while(n<6&&t>=SPLITS[n])n++;
   const e=n?1-Math.pow(1-clamp((t-SPLITS[n-1])/(n<3?.8:.55)),4):1,out=1-ramp(t,FILL,FILL+.55);
   if(out>0){const[a,b]=GRID[n],born=n?1:ramp(t,.2,1.6),pulse=n?.35+.65*ramp(e,.35,1):1;
-    for(let r=0;r<b;r++)for(let c=0;c<a;c++){const[x,y,s]=place(n,c,r);if(!n){line(x,y,s*lerp(.94,1,born),born);continue}
-      const[pa,pb]=GRID[n-1],[px,py,ps]=place(n-1,pa===a?c:c>>1,pb===b?r:r>>1);line(lerp(px,x,e),lerp(py,y,e),lerp(ps,s,e),out*pulse)}}
+    for(let r=0;r<b;r++)for(let c=0;c<a;c++){const L=lang(n,c,r),[x,y,s]=place(n,c,r,L);if(!n){line(L,x,y,s*lerp(.94,1,born),born);continue}
+      const[pa,pb]=GRID[n-1],[px,py,ps]=place(n-1,pa===a?c:c>>1,pb===b?r:r>>1,L);line(L,lerp(px,x,e),lerp(py,y,e),lerp(ps,s,e),out*pulse)}}
   if(t<FILL)return;
   const shine=lerp(-300,W+H*.5+300,clamp((t-FILLED+.3)/1.9)),dim=1-ramp(t,DIM,DIM+1.5)*.86;
   mx.clearRect(0,0,W,H);
@@ -290,7 +298,7 @@ if('mediaSession' in navigator)try{navigator.mediaSession.setActionHandler('paus
 // after the closing line, the way to the last page (also if a phone never let the song play)
 const SHOW_SKIP=false;               // the skip button. hidden: drag down with three fingers instead (swipe.js)
 // it opens inside this page, so that its song can start with her tap (phones need that)
-const NEXT_PAGE='last.html?v=7',LAST_SONG='last/song.mp3',onward=$('#onward');let lastPage=null,lastReady=false;
+const NEXT_PAGE='last.html?v=8',LAST_SONG='last/song.mp3',onward=$('#onward');let lastPage=null,lastReady=false;
 const lastSong=window.lastSong=new Audio();lastSong.preload='auto';lastSong.src=LAST_SONG;
 function openLast(){lastPage=document.createElement('iframe');lastPage.title='The last page';lastPage.allow='autoplay';lastPage.src=NEXT_PAGE+'#wait';body.append(lastPage)}
 addEventListener('message',e=>{if(lastPage&&e.source===lastPage.contentWindow&&e.data==='ready')lastReady=true});

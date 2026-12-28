@@ -13,19 +13,37 @@ body{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select
  radial-gradient(70% 62% at 50% 42%,#ffb56a2e,#0000 72%),radial-gradient(95% 90% at 50% 45%,#0a060433 20%,#050302e6 100%),linear-gradient(#0a060477,#0a060477),
  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='700'%3E%3Cfilter id='f' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .11' numOctaves='4' seed='8'/%3E%3CfeColorMatrix values='.5 0 0 0 -.06 .28 0 0 0 -.04 .17 0 0 0 -.02 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='900' height='700' filter='url(%23f)'/%3E%3C/svg%3E");background-position:center;background-size:100% 100%,100% 100%,100% 100%,max(100vw,900px) max(100vh,700px)}
 #stack{position:absolute;perspective:1800px}
-.sheet{position:absolute;inset:0;box-sizing:border-box;padding:var(--pad);color:#1d2747;transform-origin:0 50%;border-radius:2px;background:
- radial-gradient(90% 80% at 50% 38%,#fff6e000,#a8773a40 100%),
- url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .18 0 0 0 .32 -.08'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3C/svg%3E"),#f5e8cd;
- box-shadow:0 1px 2px #0006,0 18px 50px #000a;transition:transform 1.25s cubic-bezier(.45,.05,.35,1),opacity .5s .7s}
-.sheet.turned{transform:rotateY(-128deg) translateZ(20px);opacity:0;pointer-events:none}
-.in{height:100%;display:flex;flex-direction:column;justify-content:center;font:400 var(--fs)/1.5 "La Belle Aurore","Segoe Script",cursive}
+/* the diary */
+.sheet{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform 1.35s cubic-bezier(.45,.05,.3,1)}
+.sheet.turned{transform:rotateY(-180deg);pointer-events:none}
+.in,.back{position:absolute;inset:0;box-sizing:border-box;-webkit-backface-visibility:hidden;backface-visibility:hidden;color:#1d2747;background:
+ radial-gradient(90% 80% at 50% 38%,#fff6e000,#b9824838 100%),linear-gradient(90deg,#6b3f2a55,#6b3f2a14 4%,#0000 11%),
+ radial-gradient(circle,#a9826a66 .9px,#0000 1.4px) 9px 9px/20px 20px,#f8ecd6;border-radius:4px 16px 16px 4px;box-shadow:0 1px 3px #0005}
+.in{overflow:hidden;padding:var(--pad);display:flex;flex-direction:column;justify-content:center;font:400 var(--fs)/1.5 "La Belle Aurore","Segoe Script",cursive}
+.back{transform:rotateY(180deg);border-radius:16px 4px 4px 16px;display:grid;place-items:center;background:
+ radial-gradient(90% 80% at 50% 38%,#fff6e000,#b9824838 100%),linear-gradient(270deg,#6b3f2a66,#6b3f2a14 5%,#0000 13%),
+ radial-gradient(circle,#a9826a66 .9px,#0000 1.4px) 9px 9px/20px 20px,#f6e8cf}
+.dood{fill:none;stroke:#3c4468;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.dood .b{fill:#e88f97;fill-opacity:.38}
+.dood.small{position:absolute;right:20px;bottom:16px;width:62px;height:62px;opacity:.85;transform:rotate(5deg)}.dood.large{width:44%;max-width:230px;stroke-width:1.5;opacity:.8;transform:rotate(-4deg)}
+.tape{position:absolute;right:-10px;top:15px;width:92px;height:22px;transform:rotate(33deg);opacity:.8;background:repeating-linear-gradient(90deg,#fff5 0 7px,#0000 7px 14px),repeating-linear-gradient(0deg,#fff4 0 7px,#0000 7px 14px),#e59aa3;box-shadow:0 1px 2px #0003}
+.board,.lid,.cover .back{position:absolute;box-sizing:border-box;background:radial-gradient(120% 90% at 35% 20%,#fff3,#0000 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.4' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .05 0 0 0 0 .1 0 0 0 .55 -.14'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E"),#cf7f8a}
+.board{inset:calc(var(--rim)*-1);left:-4px;border-radius:6px 20px 20px 6px;box-shadow:inset 0 0 0 1px #8d4552,inset 0 -3px 5px #7c3a4688,0 3px 0 #96505c,0 22px 55px #000b,0 4px 12px #0008}
+.block{position:absolute;inset:0;border-radius:4px 16px 16px 4px;background:#f3e4c6;box-shadow:1px 1px 0 #cdb58c,2px 2px 0 #f7ebd2,3px 3px 0 #cdb58c,4px 4px 0 #f7ebd2,5px 5px 0 #bfa67c}
+.cover{inset:calc(var(--rim)*-1);left:-4px;transform-origin:4px 50%;z-index:60}
+.lid{inset:0;border-radius:6px 20px 20px 6px;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #8d4552,inset 14px 0 14px -8px #7c3a4699,inset 0 -3px 5px #7c3a4688,0 2px 6px #0006}
+.lid>svg:first-child{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fbdcc9;stroke-width:1.6;stroke-dasharray:7 5}
+.crest{position:absolute;left:50%;top:46%;width:min(62%,250px);transform:translate(-50%,-50%);filter:drop-shadow(0 1px 0 #7c3a46) drop-shadow(0 0 10px #ffdf9a44)}
+.strap{position:absolute;right:0;top:calc(50% - 21px);width:19%;height:42px;border-radius:21px 0 0 21px;background:linear-gradient(#b7626f,#a04f5d 60%,#8d4552);box-shadow:0 3px 7px #0006,inset 0 0 0 1.5px #e9b3b0aa}.strap svg{position:absolute;left:3px;top:3px;width:36px;height:36px}
+.cover .back{border-radius:20px 6px 6px 20px;background:radial-gradient(circle at 50% 50%,#fff0 60%,#7c3a4633),radial-gradient(circle,#fff7 2px,#0000 2.6px) 0 0/26px 26px,radial-gradient(circle,#fff5 1.4px,#0000 2px) 13px 13px/26px 26px,#e3a3a8;box-shadow:inset 0 0 0 5px #cf7f8a}
+.ribbon{position:absolute;left:17%;bottom:-30px;width:17px;height:60px;background:linear-gradient(90deg,#7f2338,#c5475f 45%,#96304a);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);filter:drop-shadow(0 2px 2px #0008)}
+.rings{position:absolute;left:-15px;top:18px;bottom:18px;width:32px;z-index:90;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='40'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fff3c4'/%3E%3Cstop offset='.5' stop-color='%23d39c38'/%3E%3Cstop offset='1' stop-color='%237d4f12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cellipse cx='27' cy='21' rx='3.600' ry='4' fill='%2354301f'/%3E%3Cellipse cx='4' cy='21' rx='3.600' ry='4' fill='%2354301f'/%3E%3Cpath d='M4 22C5 9 26 9 27 22' fill='none' stroke='%230005' stroke-width='5' transform='translate(1 2)'/%3E%3Cpath d='M4 21C5 8 26 8 27 21' fill='none' stroke='url(%23g)' stroke-width='4.500' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/32px 40px round}
 .in p{margin:0}
 .w{position:relative;display:inline-block;padding:.4em .3em;margin:-.4em -.3em;--p:0%;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--p) - 5%),#0000 var(--p));mask-image:linear-gradient(90deg,#000 calc(var(--p) - 5%),#0000 var(--p))}
 .w.done{-webkit-mask-image:none;mask-image:none}
 .in p+p{margin-top:.3em}#fin p+p{margin-top:0}
 .w i{position:absolute;left:0;top:0;padding:inherit;font-style:normal;-webkit-text-stroke:.045em #131b38;color:#131b38}
 .under{position:absolute;left:0;bottom:.3em;width:100%;height:.3em;overflow:visible;fill:none;stroke:#1d2747;stroke-width:2;stroke-linecap:round}
-#fin{align-items:center;text-align:center;justify-content:space-between;position:relative}
+#fin{align-items:center;text-align:center;justify-content:space-between}
 #name{font:400 var(--ns)/1.15 "Pinyon Script","La Belle Aurore",cursive;white-space:nowrap;margin:0}
 #name .w{padding:.2em .35em;margin:-.1em -.35em}
 #name .w b{position:absolute;left:0;top:0;padding:inherit;font-weight:400;color:transparent;background:linear-gradient(100deg,#8a5a14,#d9a53c 22%,#fff0b8 36%,#c98f2b 50%,#8f5c12 68%,#e2b24c 84%,#9a661a);-webkit-background-clip:text;background-clip:text;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--g) - 18%),#0000 var(--g));mask-image:linear-gradient(90deg,#000 calc(var(--g) - 18%),#0000 var(--g))}
@@ -40,7 +58,7 @@ body{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select
 #lyric{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:0 .32em;padding:0 20px calc(var(--bh)*.2);text-align:center;font:400 var(--ls)/1.5 "Tiro Devanagari Hindi","Nirmala UI","Kohinoor Devanagari",serif;color:#fbe9c9;text-shadow:0 0 18px #ffb45a88,0 1px 2px #000;transition:opacity .35s}
 #lyric.out{opacity:0}#lyric span{opacity:0;filter:blur(6px);transform:translateY(5px);transition:opacity .5s,filter .5s,transform .6s}#lyric span.on{opacity:1;filter:none;transform:none}
 #hear{position:absolute;inset:0;width:100%;border:0;background:#0b0d20cc;color:#f0d3a0;font:italic 500 23px "Cormorant Garamond",Georgia,serif;cursor:pointer}#hear[hidden]{display:none}
-#vow{color:#83520c;line-height:1.35;text-wrap:balance}#vow p+p{margin-top:.15em}#vow span{display:inline-block;opacity:0;filter:blur(7px);transform:translateY(.25em);transition:opacity 1s,filter 1s,transform 1.1s,text-shadow 2.6s;text-shadow:0 0 16px #ffb52e}#vow span.on{opacity:1;filter:none;transform:none;text-shadow:0 0 5px #ffb52e55}
+#vow{font-size:.91em;color:#83520c;line-height:1.35;text-wrap:balance}#vow p+p{margin-top:.15em}#vow span{display:inline-block;opacity:0;filter:blur(7px);transform:translateY(.25em);transition:opacity 1s,filter 1s,transform 1.1s,text-shadow 2.6s;text-shadow:0 0 16px #ffb52e}#vow span.on{opacity:1;filter:none;transform:none;text-shadow:0 0 5px #ffb52e55}
 #sign{line-height:1.3;margin-top:.45em}#sign small{display:block;font-size:.82em}#sign em{font-style:normal;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:.85em;white-space:nowrap}
 #ink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:#18213f}
 #pen,#dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -52,7 +70,7 @@ body{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select
 #turn:focus-visible{outline:2px solid #cfae7c}
 #veil{position:absolute;inset:0;z-index:9;background:#0b0d14;pointer-events:none;transition:opacity 2.2s}
 .open #veil{opacity:0}
-@media (prefers-reduced-motion:reduce){.sheet{transition:opacity .5s}.sheet.turned{transform:none}}
+@media (prefers-reduced-motion:reduce){.sheet{transition:opacity .5s}.sheet.turned{transform:none;opacity:0}}
 </style></head>
 <body>
 <div id="desk"></div>
@@ -98,10 +116,11 @@ const LYRICS=[
  [31.1,[26,'तुम'],[26.7,'एक'],[27.1,'मुसाफ़िर'],[28.2,'हो,'],[28.5,'मैं'],[28.9,'कोई'],[29.6,'राह'],[30.2,'अनजानी']],
  [37,[31.2,'मन'],[31.6,'चाहा'],[32.3,'मोड़'],[32.9,'ले'],[33.3,'तो,'],[34,'मेरे'],[34.7,'यार'],[35.1,'बात'],[35.7,'बन'],[36.1,'जानी']],
  [42.1,[37.05,'मैं'],[37.3,'रंग'],[37.8,'शरबतों'],[39.05,'का,'],[39.3,'तू'],[39.6,'मीठे'],[40.2,'घाट'],[41,'का'],[41.25,'पानी']]];
-const PEN_SOUND=1;                       // how loud the nib is on the paper. 0 = silent
+const PEN_SOUND=.8;                      // how loud the writing is. 0 = silent
+const SNAP_SOUND=.6;                     // how loud the pen breaks. 0 = silent
 const STAYS=3;                           // the line left glowing in the window when the song is over: take this promise
 const SHOW_SKIP=false;               // the skip button. hidden: drag down with three fingers instead (swipe.js)
-const AGAIN='Samje? Nhi Samje?',LETTER='letter.html?v=13';   // the last button: back to the letters
+const AGAIN='Samje? Nhi Samje?',LETTER='letter.html?v=14';   // the last button: back to the letters
 const PACE=1;                            // bigger = slower writing
 
 const $=q=>document.querySelector(q),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,stack=$('#stack'),turn=$('#turn');
@@ -115,16 +134,47 @@ const after=el('p','late',AFTER),rest=el('div');rest.id='rest';const sign=el('p'
 const ink=document.createElementNS('http://www.w3.org/2000/svg','svg');ink.id='ink';const vow=el('div');vow.id='vow';VOW.forEach(t=>{const p=el('p');t.split(' ').forEach(x=>p.append(el('span','',x),' '));vow.append(p)});box.append(ink,lead,nameP,after,rest,vow,sign);fin.append(box);sheets.push(fin);
 sheets.forEach((s,i)=>{s.style.zIndex=sheets.length-i;stack.append(s)});
 
+// ---------- the diary: a rose leather cover with a gold butterfly, rings, and a little drawing on every page ----------
+const HEART='M50 78C18 56 14 30 32 25 42 22 49 30 50 37 51 30 58 22 68 25 86 30 82 56 50 78Z';
+const heart=(x,y,s,c='')=>`<path ${c} d="${HEART}" transform="translate(${x} ${y}) scale(${s})"/>`;
+const DOODLES=[
+ // two hearts on one string
+ heart(-2,6,.62,'class="b"')+heart(36,22,.62,'class="b"')+'<path d="M29 54C30 70 40 78 50 82M67 71C66 78 58 82 50 82M50 82C44 78 40 88 47 88 52 88 50 82 50 82 50 82 56 78 59 84 61 90 53 90 50 82"/>',
+ // a cloud, some rain, and an umbrella
+ '<path d="M30 36C18 36 16 22 28 20 30 8 48 6 53 16 64 10 76 18 72 27 80 30 76 37 70 36Z"/><path d="M32 42l-2 6M46 42l-2 6M60 42l-2 6"/><path class="b" d="M22 74C24 52 74 52 78 74 72 69 66 69 60 74 55 69 45 69 40 74 34 69 28 69 22 74Z"/><path d="M50 57V54M50 72V90C50 96 42 96 42 90"/>',
+ // two mugs and one heart of steam
+ '<path class="b" d="M14 56H44V74C44 84 14 84 14 74ZM56 56H86V74C86 84 56 84 56 74Z"/><path d="M14 60C4 60 4 74 14 73M86 60C96 60 96 74 86 73M10 90H90M29 50C24 44 34 40 30 34M71 50C76 44 66 40 70 34"/>'+heart(33,2,.34,'class="b"'),
+ // something growing, because it is looked after
+ '<path class="b" d="M32 68H68L64 90H36Z"/><path d="M29 62H71V68H29ZM50 62C50 50 48 44 50 36M50 54C40 54 34 48 34 42 44 42 50 46 50 54M50 48C60 48 66 42 66 36 56 36 50 40 50 48"/>'+heart(30,2,.4,'class="b"'),
+ // a butterfly on a flower
+ '<path class="b" d="M50 34C38 12 18 16 22 32 24 42 40 42 50 38 60 42 76 42 78 32 82 16 62 12 50 34ZM50 38C40 42 32 50 38 55 44 58 49 48 50 42 51 48 56 58 62 55 68 50 60 42 50 38Z"/><path d="M50 30V50M50 30C48 24 45 22 43 21M50 30C52 24 55 22 57 21M50 62V94M50 82C42 82 38 78 37 73 45 73 49 76 50 82"/><path class="b" d="M50 72C44 74 40 68 44 65 40 60 47 56 50 60 53 56 60 60 56 65 60 68 56 74 50 72Z"/>',
+ // a cassette
+ '<path class="b" d="M12 28H88Q92 28 92 32V74Q92 78 88 78H12Q8 78 8 74V32Q8 28 12 28Z"/><path d="M18 36H82V60H18ZM28 78L32 67H68L72 78M40 48H60"/><circle cx="32" cy="48" r="7"/><circle cx="68" cy="48" r="7"/>'+heart(27,43,.1)+heart(63,43,.1),
+ // a mended heart
+ heart(0,0,1,'class="b"')+'<g transform="rotate(-32 50 50)"><path fill="#f7e3bd" d="M30 43H70Q76 43 76 50T70 57H30Q24 57 24 50T30 43Z"/><path d="M42 43V57M58 43V57M47 47.500v.1M53 47.500v.1M47 52.500v.1M53 52.500v.1"/></g>'];
+const doodle=(i,c)=>`<svg class="dood ${c}" viewBox="0 0 100 100" aria-hidden="true">${DOODLES[i%DOODLES.length]}</svg>`;
+sheets.forEach((s,i)=>{if(i<sheets.length-1)s.firstChild.insertAdjacentHTML('beforeend',doodle(i,'small'));
+  if(i%2===0)s.firstChild.insertAdjacentHTML('beforeend','<i class="tape"></i>');
+  s.insertAdjacentHTML('beforeend',`<div class="back" aria-hidden="true">${doodle(i,'large')}</div>`)});
+const cover=el('div','sheet cover');cover.setAttribute('aria-hidden','true');
+cover.innerHTML=`<div class="lid"><svg viewBox="0 0 300 420" preserveAspectRatio="none"><rect x="12" y="12" width="276" height="396" rx="12" vector-effect="non-scaling-stroke"/></svg><svg class="crest" viewBox="0 0 200 200"><defs><linearGradient id="foil" x2="1" y2="1"><stop stop-color="#fff0b8"/><stop offset=".45" stop-color="#d9a53c"/><stop offset=".6" stop-color="#ffe9a6"/><stop offset="1" stop-color="#b07a22"/></linearGradient></defs><g fill="none" stroke="url(#foil)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="${HEART}" transform="translate(-20 -20) scale(2.4)" stroke-width="1.5"/><g transform="translate(46 50) scale(1.08)"><path fill="url(#foil)" fill-opacity=".9" d="M50 34C38 12 18 16 22 32 24 42 40 42 50 38 60 42 76 42 78 32 82 16 62 12 50 34ZM50 38C40 42 32 50 38 55 44 58 49 48 50 42 51 48 56 58 62 55 68 50 60 42 50 38Z"/><path d="M50 28V52M50 30C48 24 45 20 42 19M50 30C52 24 55 20 58 19"/></g></g></svg><div class="strap"><svg viewBox="0 0 100 100"><path fill="url(#foil)" stroke="#8a5a14" stroke-width="2" d="${HEART}"/><circle cx="50" cy="46" r="5" fill="#6b430f"/><path fill="#6b430f" d="M48 48h4l2 11h-8z"/></svg></div></div><div class="back"></div>`;
+const board=el('div','board'),ribbon=el('div','ribbon'),block=el('div','block'),rings=el('div','rings');stack.append(board,ribbon,block,cover,rings);
+let leaf=-1;                             // the page she is on; -1 = the diary is still shut
+function near(){sheets.forEach((s,i)=>{s.style.visibility=i>=leaf-2&&i<=leaf+1?'visible':'hidden'})}
+function turnLeaf(){const s=leaf<0?cover:sheets[leaf];s.style.zIndex=leaf<0?40:50+leaf;s.classList.add('turned');leaf++;near()}
+near();
+
 // ---- fit the paper and the writing to any screen ----
-let W,H,SC=1;
-function layout(){W=innerWidth;H=innerHeight;const low=H<480,foot=low?42:Math.max(58,H*.085),top=low?8:Math.max(16,H*.045);
-  const h=Math.min(H-foot-top,780),w=Math.min(W-(W<600?24:80),low?860:Math.max(560,h*.95)),y=low?top:Math.max(top,(H-foot-h)/2);
-  Object.assign(stack.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:y+'px'});turn.style.top=Math.min(H-44,y+h+(low?0:6))+'px';
-  const pad=low?[12,34]:[Math.max(20,h*.05),w<500?22:w*.09];stack.style.setProperty('--pad',pad[0]+'px '+pad[1]+'px');SC=Math.min(1,Math.max(.6,w/620));if(low)SC=.62;
-  const ih=h-pad[0]*2,iw=w-pad[1]*2;let fs=36;const fits=(d)=>[...d.children].filter(c=>c.tagName!=='svg').reduce((a,c)=>a+(c===rest?Math.max(52,88*SC):c.offsetHeight),0)<=ih;
+let W,H,SC=1,shut=0;const GUT=14;
+function layout(){W=innerWidth;H=innerHeight;const low=H<480,foot=low?48:Math.max(66,H*.092),top=low?11:Math.max(22,H*.05),spread=!low&&W>=900&&W/H>1.3,rim=low?6:9;
+  const h=Math.min(H-foot-top,780),w=spread?Math.min((W-190)/2,h*.95):low?Math.min(W-130,860):Math.min(W-39,Math.max(560,h*.8)),x=spread?W/2:low?Math.max(58,(W-w)/2):Math.max(24,(W-w)/2+5),y=low?top:Math.max(top,(H-foot-h)/2);
+  Object.assign(stack.style,{width:w+'px',height:h+'px',left:x+'px',top:y+'px'});stack.style.setProperty('--rim',rim+'px');shut=spread?-w/2:0;if(leaf<0)stack.style.transform=`translateX(${shut}px)`;turn.style.left=x+w/2+'px';turn.style.top=Math.min(H-44,y+h+(low?0:rim+5))+'px';
+  const pad=low?[12,34]:[Math.max(20,h*.05),w<500?22:w*.09];stack.style.setProperty('--pad',pad[0]+'px '+pad[1]+'px '+pad[0]+'px '+(pad[1]+GUT)+'px');SC=Math.min(1,Math.max(.6,w/620));if(low)SC=.62;
+  const ih=h-pad[0]*2,iw=w-pad[1]*2-GUT;let fs=36;const fits=(d)=>[...d.children].filter(c=>c.tagName!=='svg'&&c.tagName!=='I').reduce((a,c)=>a+(c===rest?Math.max(52,88*SC):c.offsetHeight),0)<=ih;
   for(;fs>13;fs-=.5){stack.style.setProperty('--fs',fs+'px');if(sheets.slice(0,-1).every(s=>s===songP.s||fits(s.firstChild)))break}
   const bh=low?118:Math.min(ih*.42,Math.max(150,iw*.62));songP.s.style.setProperty('--bh',bh+'px');songP.s.style.setProperty('--ls',Math.min(34,Math.max(20,Math.min(iw/11.5,bh/4)))+'px');for(let q=fs;q>12;q-=.5){songP.s.style.setProperty('--fl',q+'px');const c=getComputedStyle(lyricBox);if(songP.a.offsetHeight+songP.b.offsetHeight+bh+2*parseFloat(c.marginTop)<=ih)break}
   let ff=Math.min(fs,30);for(;ff>12;ff-=.5){fin.style.setProperty('--fs',ff+'px');let ns=Math.min(ff*5.4,h*.27);fin.style.setProperty('--ns',ns+'px');const nw=nameW.offsetWidth-.7*ns;if(nw>iw*.94)fin.style.setProperty('--ns',ns*iw*.94/nw+'px');if(fits(box))break}
+  sheets.forEach(s=>{const d=s.querySelector('.dood.small');if(!d)return;const p=[...s.firstChild.children].filter(c=>c.tagName==='P').pop(),bottom=p.offsetTop+p.offsetHeight;d.style.display=h-bottom>76?'':'none'});   // the little drawing only where there is room for it
   shape=null;if(broken)settle()}
 
 // ---- the pen ----
@@ -146,13 +196,19 @@ let hop=false,rush=false;                          // skip: everything on the wa
 const run=(s,f)=>rush?(f&&f(1),Promise.resolve()):new Promise(r=>{let t=0;const g=dt=>{t+=rush?s:dt;const u=Math.min(1,t/s);f&&f(u);if(u===1){live.delete(g);r()}};live.add(g)});
 const at=(x,y,l=0)=>{goal.x=x;goal.y=y;goal.lift=l};
 
-// ---- the sound of the nib on paper: made here, heard only while the pen is really writing ----
-let actx=null,nibGain=null,nibTone=null;try{if(parent!==window&&parent.penAudio)actx=parent.penAudio}catch(e){}
-function nibSound(){if(!PEN_SOUND||calm||nibGain)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const sr=actx.sampleRate,b=actx.createBuffer(1,sr*3,sr),d=b.getChannelData(0);let low=0;for(let i=0;i<d.length;i++){low+=(Math.random()*2-1-low)*.12;d[i]=low*2}   // a soft, warm brush of paper: no hiss, no clicks
-  const src=actx.createBufferSource();src.buffer=b;src.loop=true;nibTone=actx.createBiquadFilter();nibTone.type='bandpass';nibTone.frequency.value=750;nibTone.Q.value=.5;const soften=actx.createBiquadFilter();soften.type='lowpass';soften.frequency.value=1500;nibGain=actx.createGain();nibGain.gain.value=0;src.connect(nibTone).connect(soften).connect(nibGain).connect(actx.destination);src.start()}catch(e){actx=null}}
+// ---- the sound of the writing: soft chalk on a blackboard. made here, heard only while the pen is really writing ----
+let actx=null,nibGain=null,penOut=null,tapBuf=null,strokeEnd=0,strokeLen=.1,strokeAt=0;try{if(parent!==window&&parent.penAudio)actx=parent.penAudio}catch(e){}
+function nibSound(){if(!PEN_SOUND||calm||nibGain)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const sr=actx.sampleRate,b=actx.createBuffer(1,sr*3,sr),d=b.getChannelData(0);
+  let grain=.5,soft=.5,next=0;for(let i=0;i<d.length;i++){if(i>=next){grain=Math.random()<.35?.12:.4+.6*Math.random();next=i+sr*(.0015+.004*Math.random())}soft+=(grain-soft)*.03;d[i]=(Math.random()*2-1)*soft}   // dry powder: grains of chalk catching on the board
+  const band=(type,f,q)=>{const n=actx.createBiquadFilter();n.type=type;n.frequency.value=f;n.Q.value=q;return n};
+  penOut=actx.createGain();penOut.gain.value=PEN_SOUND;penOut.connect(actx.destination);
+  const src=actx.createBufferSource();src.buffer=b;src.loop=true;nibGain=actx.createGain();nibGain.gain.value=0;src.connect(band('bandpass',1750,.65)).connect(band('lowpass',3000,.5)).connect(nibGain).connect(penOut);src.start();
+  tapBuf=actx.createBuffer(1,Math.ceil(sr*.05),sr);const p=tapBuf.getChannelData(0);let lo=0;for(let i=0;i<p.length;i++){const t=i/sr,up=Math.min(1,t/.0012);lo+=(Math.random()*2-1-lo)*.25;p[i]=up*(Math.sin(6.283*430*t)*Math.exp(-t/.007)*.55+Math.sin(6.283*820*t)*Math.exp(-t/.004)*.25+lo*Math.exp(-t/.004)*.8)}}catch(e){actx=null}}   // the little knock as the chalk meets the board
 const wakePen=()=>{nibSound();if(actx&&actx.state!=='running')actx.resume().catch(()=>{})};
 for(const e of['pointerdown','touchend','click','keydown'])addEventListener(e,wakePen);
-function scratch(wave,press=1){if(rush||!nibGain||actx.state!=='running'||document.hidden)return;const t=actx.currentTime,g=nibGain.gain,v=Math.cos(wave);g.cancelScheduledValues(t);g.setTargetAtTime(PEN_SOUND*press*(.05+.02*Math.abs(v)),t,.06);g.setTargetAtTime(0,t+.09,.07)}   // it swells and fades gently, and stops by itself when the nib does
+function scratch(wave,press=1){if(rush||!nibGain||actx.state!=='running'||document.hidden)return;const t=actx.currentTime,g=nibGain.gain;
+  if(t>strokeEnd){strokeAt=t;strokeLen=.085+.085*Math.random();strokeEnd=t+strokeLen+.012+.03*Math.random();const n=actx.createBufferSource(),v=actx.createGain();n.buffer=tapBuf;n.playbackRate.value=.88+.26*Math.random();v.gain.value=press*(.05+.06*Math.random());n.connect(v).connect(penOut);n.start()}
+  const u=(t-strokeAt)/strokeLen,level=u<1?Math.sin(Math.PI*Math.min(1,u*.9+.1))**.7:0;g.cancelScheduledValues(t);g.setTargetAtTime(press*.17*level,t,.012);g.setTargetAtTime(0,t+.05,.02)}   // short strokes with a breath between; quiet by itself when the pen stops
 
 // ---- writing ----
 async function strokeWord(w,secs,again){const r=w.getBoundingClientRect(),fs=parseFloat(getComputedStyle(w).fontSize),x0=r.left+.3*fs,ww=r.width-.6*fs,base=r.top+r.height*.56,n=w.textContent.length;const t=again?w.twice:w;
@@ -175,10 +231,16 @@ async function writeName(){if(calm){nameW.classList.add('done');return}
 // ---- break the pen there ----
 function blot(x,y,r,d){const n=14,p=[];for(let i=0;i<n;i++){const a=i/n*6.283,q=r*(.82+Math.random()*.3);p.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}let s='';for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];s+=(i?'Q'+a.map(v=>v.toFixed(1))+' ':'M')+m.map(v=>v.toFixed(1))+' '}const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',s+`Q${p[0].map(v=>v.toFixed(1))} ${((p[0][0]+p[1][0])/2).toFixed(1)} ${((p[0][1]+p[1][1])/2).toFixed(1)}Z`);e.style.cssText=`transform-origin:${x}px ${y}px`;ink.append(e);e.animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:calm?1:260+r*40,delay:calm?0:d,fill:'both',easing:'cubic-bezier(.1,.8,.3,1)'})}
 function spill(){const b=ink.getBoundingClientRect(),r=rest.getBoundingClientRect(),cx=r.left-b.left+r.width/2,cy=r.top-b.top+r.height/2;blot(cx+2,cy+5,11*SC,620);blot(cx+15*SC,cy+13*SC,6*SC,700);for(let i=0;i<17;i++){const a=Math.random()*6.283,q=(24+Math.random()*95)*SC;blot(cx+Math.cos(a)*q*1.5,cy+Math.max(-.36*r.height,Math.min(.42*r.height,Math.sin(a)*q*.5)),(.9+Math.random()*2.6)*SC,480+q*2)}}
+// the crack of the pen, then its two halves dropping on the page
+function snapSound(){if(!nibGain||rush||actx.state!=='running')return;const t=actx.currentTime+.005,hit=(at,f,q,vol,len)=>{const n=actx.createBufferSource(),b=actx.createBuffer(1,actx.sampleRate*.2,actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/actx.sampleRate/len);n.buffer=b;const w=actx.createBiquadFilter();w.type='bandpass';w.frequency.value=f;w.Q.value=q;const g=actx.createGain();g.gain.value=vol;n.connect(w).connect(g).connect(snapOut);n.start(at)},
+  knock=(at,f0,f1,vol,len)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+len);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.003);g.gain.exponentialRampToValueAtTime(.0005,at+len);o.connect(g).connect(snapOut);o.start(at);o.stop(at+len+.02)};
+  const snapOut=window.snapOut=actx.createGain();snapOut.gain.value=SNAP_SOUND;snapOut.connect(actx.destination);
+  hit(t,1900,.9,.75,.012);hit(t+.018,1200,1.1,.5,.02);hit(t+.05,2300,1.4,.2,.01);knock(t,230,95,.22,.11);
+  hit(t+.68,700,1,.3,.014);knock(t+.68,170,120,.08,.07);hit(t+.9,850,1,.26,.014);knock(t+.9,190,130,.08,.07);hit(t+1.02,900,1.2,.1,.01)}
 async function snap(){if(calm){broken=true;settle();spill();return}
   const r=nameW.getBoundingClientRect(),h=rest.getBoundingClientRect();at(h.left+h.width*.4,h.top+h.height*.62,.6);await run(1);goal.lift=0;await run(.45);
   await run(.85,u=>{bend=16*u*u+(u>.6?Math.sin(u*90)*.9:0);tilt=9*u*u});
-  const[a,b]=poses();q1={...a};q2={...b};broken=true;bend=tilt=0;
+  const[a,b]=poses();q1={...a};q2={...b};broken=true;bend=tilt=0;snapSound();
   stack.animate([0,-4,3,-2,1,0].map(x=>({transform:`translate(${x}px,${-x/2}px)`})),{duration:300});spill();after.classList.add('on');
   const fly=(q,o,k,up,spin)=>run(k,u=>{const t=homes()[o.i],e=1-(1-u)**2,bounce=u<.72?u/.72:1;q.x=o.x+(t.x-o.x)*e;q.y=o.y+(t.y-o.y)*bounce*bounce-up*4*bounce*(1-bounce)-(u>.72?Math.sin((u-.72)/.28*Math.PI)*9:0);q.a=o.a+(t.a+spin-o.a)*e;q.l=Math.sin(Math.min(1,u/.72)*Math.PI)*1.6});
   await Promise.all([fly(q1,{...a,i:0},.95,18,0),fly(q2,{...b,i:1},1.25,H*.12,360)]);q2.a-=360}
@@ -217,8 +279,10 @@ const pressed=()=>new Promise(r=>{rush=false;if(hop){hop=false;r();return}turn.c
 const skipB=$('#skip');skipB.hidden=!SHOW_SKIP;skipB.onclick=()=>{if(turn.onclick){if(!turn.classList.contains('ask'))turn.click();return}hop=rush=true;if(endSong)endSong()};   // each skip goes on to the next sheet
 (async()=>{try{await Promise.race([Promise.all(['30px "La Belle Aurore"','60px "Pinyon Script"'].map(f=>document.fonts.load(f,'Vaibhavi'))),new Promise(r=>setTimeout(r,4000))])}catch(e){}
   layout();addEventListener('resize',layout);park();Object.assign(nib,goal);if(calm)$('#pen').style.opacity=0;await called();wakePen();requestAnimationFrame(loop);document.body.classList.add('open');
-  if(!calm)stack.animate([{transform:'perspective(1400px) translateY(-55vh) rotateX(58deg) rotateZ(-7deg) scale(1.15)',opacity:0},{transform:'perspective(1400px) translateY(8px) rotateX(-3deg) rotateZ(.6deg) scale(1.01)',opacity:1,offset:.72},{transform:'none',opacity:1}],{duration:2300,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'});await run(2.5);
-  for(let i=0;i<sheets.length-1;i++){if(sheets[i]===songP.s){await write(songP.a);await run(.4);await sing();await write(songP.b)}else await write(sheets[i]);park();await run(.5);await pressed();sheets[i].classList.add('turned');await run(1.25)}
+  const by=`translateX(${shut}px) perspective(1400px) `;if(!calm)stack.animate([{transform:by+'translateY(-60vh) rotateX(56deg) rotateZ(-8deg) scale(1.12)',opacity:0},{transform:by+'translateY(7px) rotateX(-3deg) rotateZ(.6deg) scale(1.01)',opacity:1,offset:.74},{transform:by+'translateY(0) rotateX(0deg) rotateZ(0deg) scale(1)',opacity:1}],{duration:2200,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'});await run(calm?.6:2.9);
+  stack.style.transition='transform 1.35s cubic-bezier(.45,.05,.3,1)';turnLeaf();stack.style.transform='translateX(0)';await run(1.7);   // the diary opens
+
+  for(let i=0;i<sheets.length-1;i++){if(sheets[i]===songP.s){await write(songP.a);await run(.4);await sing();await write(songP.b)}else await write(sheets[i]);park();await run(.5);await pressed();turnLeaf();await run(1.4)}
   await write(lead);await run(.5);await writeName();park();await run(.7);await snap();if(calm){after.classList.add('on');$('#pen').style.opacity=1}
   await run(.5);glow=.8;burst();setTimeout(burst,900);await run(calm?.1:2.6,u=>gold.style.setProperty('--g',u*120+'%'));await run(.5);
   for(const p of vow.children){for(const s of p.children){s.classList.add('on');const r=s.getBoundingClientRect();for(let i=0;i<7;i++)spark(1,r.left+r.width*Math.random(),r.top+r.height*(.3+.5*Math.random()),20);await run(calm?.02:.3)}await run(calm?.1:1)}
