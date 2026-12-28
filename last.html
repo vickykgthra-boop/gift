@@ -5,7 +5,7 @@
 <title>For you</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=La+Belle+Aurore&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=La+Belle+Aurore&family=Pinyon+Script&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#0d0a09}
 body{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -31,6 +31,15 @@ body{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select
 #name .w b{position:absolute;left:0;top:0;padding:inherit;font-weight:400;color:transparent;background:linear-gradient(100deg,#8a5a14,#d9a53c 22%,#fff0b8 36%,#c98f2b 50%,#8f5c12 68%,#e2b24c 84%,#9a661a);-webkit-background-clip:text;background-clip:text;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--g) - 18%),#0000 var(--g));mask-image:linear-gradient(90deg,#000 calc(var(--g) - 18%),#0000 var(--g))}
 #rest{flex:1;width:100%;min-height:50px}
 .late{opacity:0;transition:opacity 1.6s}.late.on{opacity:1}
+#skip{z-index:8;position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));font:700 17px/1 Gaegu,"Comic Sans MS",cursive;color:#f8e6cb;background:#1c1743d9;border:1.5px solid #8d79ad;border-radius:99px;padding:10px 15px 11px;min-height:44px;cursor:pointer}#skip[hidden]{display:none}
+/* the song, in a little window set into the page */
+#songpage{--fs:var(--fl)}#songpage .in p+p,#songpage .in{margin:0}
+#box{position:relative;box-sizing:border-box;flex:none;height:var(--bh);margin:.55em 0;border-radius:6px;overflow:hidden;opacity:0;clip-path:inset(49% 0 49% 0);transition:clip-path 1.5s cubic-bezier(.6,0,.2,1),opacity .5s;background:radial-gradient(80% 95% at 50% 45%,#2a2f5c,#141733 62%,#0b0d20);border:3px solid #c1903a;box-shadow:inset 0 0 0 4px #0b0d20,inset 0 0 0 5px #e8c878aa,inset 0 8px 34px #000b}
+#box.open{opacity:1;clip-path:inset(0)}
+#box canvas{position:absolute;inset:0;width:100%;height:100%}
+#lyric{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:0 .32em;padding:0 20px calc(var(--bh)*.2);text-align:center;font:400 var(--ls)/1.5 "Tiro Devanagari Hindi","Nirmala UI","Kohinoor Devanagari",serif;color:#fbe9c9;text-shadow:0 0 18px #ffb45a88,0 1px 2px #000;transition:opacity .35s}
+#lyric.out{opacity:0}#lyric span{opacity:0;filter:blur(6px);transform:translateY(5px);transition:opacity .5s,filter .5s,transform .6s}#lyric span.on{opacity:1;filter:none;transform:none}
+#hear{position:absolute;inset:0;width:100%;border:0;background:#0b0d20cc;color:#f0d3a0;font:italic 500 23px "Cormorant Garamond",Georgia,serif;cursor:pointer}#hear[hidden]{display:none}
 #vow{color:#83520c;line-height:1.35;text-wrap:balance}#vow p+p{margin-top:.15em}#vow span{display:inline-block;opacity:0;filter:blur(7px);transform:translateY(.25em);transition:opacity 1s,filter 1s,transform 1.1s,text-shadow 2.6s;text-shadow:0 0 16px #ffb52e}#vow span.on{opacity:1;filter:none;transform:none;text-shadow:0 0 5px #ffb52e55}
 #sign{line-height:1.3;margin-top:.45em}#sign small{display:block;font-size:.82em}#sign em{font-style:normal;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:.85em;white-space:nowrap}
 #ink{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:#18213f}
@@ -38,7 +47,8 @@ body{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select
 #pen{z-index:5;transition:opacity 1s}
 #turn{position:absolute;left:50%;transform:translateX(-50%);z-index:6;height:44px;padding:0 24px;border:0;background:none;color:#f0d3a0;font:italic 500 23px "Cormorant Garamond",Georgia,serif;letter-spacing:.02em;white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
 #turn.on{opacity:1;visibility:visible}
-#turn.ask{font-size:26px;animation:breathe 3.4s ease-in-out infinite}@keyframes breathe{0%,100%{text-shadow:0 0 14px #ffb45a66}50%{text-shadow:0 0 26px #ffc877}}
+#turn.ask{height:46px;padding:0 30px 3px;border-radius:99px;font-size:24px;color:#3a2206;background:linear-gradient(#ffeeb8,#e0ae4b 48%,#c28a2c 52%,#e9bf62);box-shadow:inset 0 1px 0 #fff9,inset 0 0 0 2px #8a5a1466,0 3px 0 #7a4d12,0 8px 18px #000a;animation:breathe 3.2s ease-in-out infinite;transition:opacity .8s,visibility .8s,transform .15s}#turn.ask:active{transform:translateX(-50%) translateY(3px);box-shadow:inset 0 2px 5px #7a4d12,0 0 0 #7a4d12}@keyframes breathe{50%{filter:brightness(1.1) drop-shadow(0 0 12px #ffc05a88)}}
+@media (max-height:480px){#turn.ask{height:36px;font-size:21px;margin-top:3px}}
 #turn:focus-visible{outline:2px solid #cfae7c}
 #veil{position:absolute;inset:0;z-index:9;background:#0b0d14;pointer-events:none;transition:opacity 2.2s}
 .open #veil{opacity:0}
@@ -63,6 +73,7 @@ body{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select
 </svg>
 <canvas id="dust" aria-hidden="true"></canvas>
 <button id="turn">turn the page</button>
+<button id="skip" hidden>skip</button>
 <div id="veil"></div>
 <script>
 // ---- the words. *word* is written over a second time, _words_ are underlined ----
@@ -71,17 +82,32 @@ const PAGES=[
  ["But then comes the second time, that's when you start seeing the parts of them that aren't so easy to love or to deal with, like their insecurities, their flaws, the way they react when they are hurt, stressed, or angry, the things about them you don't necessarily like."],
  ["Then you realise that loving someone isn't just about happy moments or enjoying their presence.","Truly loving someone is about understanding them, being there for them and through all of it still choosing to love them even when they are not at their best,"],
  ["because when you fall for someone for the first time, love simply just happens.","But the second time, still being there and loving that person is a _conscious_ _choice._"],
+ ["Thank you for choosing me, even after you got to know the parts of me that made you question your decision.","You saw them, and you still chose me."],
+ {before:'But, as these lyrics say…',after:'I promise you this too. I will keep becoming the person you deserve.'},
  ["And I am sorry, for the things I did without ever meaning to, that ended up hurting you.","Hurting you was never what I wanted. Not even once."]];
 const VOW=["I love you unconditionally, against all the odds.","And I will say it again, against all the odds."];   // comes in gold light, once the pen is broken
 const END="At the end, if someone asks me about my destiny, I will just write",NAME='Vaibhavi',AFTER='break the pen there.',SIGN='- Yaksh',MONKEY='(your monkey',FACES='🐒🐵🙊🙉🙈';
-const SONG='last/song.mp3';              // plays from the moment the page appears, and again until the end
-const AGAIN='Samje? ki nhi Samje?',LETTER='letter.html?v=8';   // the last button: back to the letters
+// the song plays inside the page after 'as these lyrics say'. [line end, [word start, word], ...] in seconds
+const SONG='last/song.mp3';
+const LYRICS=[
+ [5.2,[.1,'तूने'],[.9,'जो'],[1.4,'देखा'],[2.3,'है,'],[2.8,'तूने'],[3.65,'जो'],[4.1,'जाना'],[4.8,'है']],
+ [8.95,[5.4,'हूँ'],[6.1,'भी'],[6.5,'नहीं'],[7.1,'भी'],[7.5,'हूँ'],[8.1,'मैं'],[8.5,'वो']],
+ [15.3,[9,'चाहोगे'],[10.4,'तुम'],[11.4,'जैसा'],[12.3,'हो'],[12.9,'जाऊँगा'],[14.6,'वैसे']],
+ [19.9,[15.4,'चाहो'],[16.3,'तो'],[16.9,'वादा'],[18,'ये'],[18.5,'ले'],[19.1,'लो']],
+ [25.9,[20,'तुम'],[20.8,'एक'],[21.3,'मुसाफ़िर'],[22.4,'हो,'],[22.9,'मैं'],[23.5,'कोई'],[24.3,'राह'],[24.9,'अनजानी']],
+ [31.1,[26,'तुम'],[26.7,'एक'],[27.1,'मुसाफ़िर'],[28.2,'हो,'],[28.5,'मैं'],[28.9,'कोई'],[29.6,'राह'],[30.2,'अनजानी']],
+ [37,[31.2,'मन'],[31.6,'चाहा'],[32.3,'मोड़'],[32.9,'ले'],[33.3,'तो,'],[34,'मेरे'],[34.7,'यार'],[35.1,'बात'],[35.7,'बन'],[36.1,'जानी']],
+ [42.1,[37.05,'मैं'],[37.3,'रंग'],[37.8,'शरबतों'],[39.05,'का,'],[39.3,'तू'],[39.6,'मीठे'],[40.2,'घाट'],[41,'का'],[41.25,'पानी']]];
+const STAYS=3;                           // the line left glowing in the window when the song is over: take this promise
+const SHOW_SKIP=true;                    // the skip button, for checking. set to false before gifting
+const AGAIN='Samje? Nhi Samje?',LETTER='letter.html?v=9';   // the last button: back to the letters
 const PACE=1;                            // bigger = slower writing
 
 const $=q=>document.querySelector(q),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,stack=$('#stack'),turn=$('#turn');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 const wordsInto=(p,text)=>{for(const raw of text.split(' ')){const m=raw[0],t=raw.replace(/[*_]/g,''),w=el('span','w',t);if(m==='*')w.append(el('i','',t)),w.twice=w.lastChild,w.twice.style.opacity=0;if(m==='_')w.line=true;p.append(w,' ')}};
-const sheets=PAGES.map(ps=>{const s=el('section','sheet'),d=el('div','in');ps.forEach(t=>{const p=el('p');wordsInto(p,t);d.append(p)});s.append(d);return s});
+let songP=null;const lyricBox=el('div'),lyric=el('div'),strings=el('canvas'),hear=el('button','','tap to hear it');lyricBox.id='box';lyric.id='lyric';lyric.lang='hi';hear.id='hear';hear.hidden=true;lyricBox.append(strings,lyric,hear);
+const sheets=PAGES.map(ps=>{const s=el('section','sheet'),d=el('div','in');if(ps.before){s.id='songpage';const a=el('p'),b=el('p');wordsInto(a,ps.before);wordsInto(b,ps.after);d.append(a,lyricBox,b);s.append(d);songP={s,a,b};return s}ps.forEach(t=>{const p=el('p');wordsInto(p,t);d.append(p)});s.append(d);return s});
 const fin=el('section','sheet'),box=el('div','in');box.id='fin';
 const lead=el('p');wordsInto(lead,END);const nameP=el('p');nameP.id='name';const nameW=el('span','w',NAME),gold=el('b','',NAME);gold.style.setProperty('--g','0%');gold.setAttribute('aria-hidden','true');nameW.append(gold);nameP.append(nameW);
 const after=el('p','late',AFTER),rest=el('div');rest.id='rest';const sign=el('p','late',SIGN);sign.id='sign';const small=el('small','',MONKEY+' ');small.append(el('em','',FACES),')');sign.append(small);
@@ -95,7 +121,8 @@ function layout(){W=innerWidth;H=innerHeight;const low=H<480,foot=low?42:Math.ma
   Object.assign(stack.style,{width:w+'px',height:h+'px',left:(W-w)/2+'px',top:y+'px'});turn.style.top=Math.min(H-44,y+h+(low?0:6))+'px';
   const pad=low?[12,34]:[Math.max(20,h*.05),w<500?22:w*.09];stack.style.setProperty('--pad',pad[0]+'px '+pad[1]+'px');SC=Math.min(1,Math.max(.6,w/620));if(low)SC=.62;
   const ih=h-pad[0]*2,iw=w-pad[1]*2;let fs=36;const fits=(d)=>[...d.children].filter(c=>c.tagName!=='svg').reduce((a,c)=>a+(c===rest?Math.max(52,88*SC):c.offsetHeight),0)<=ih;
-  for(;fs>13;fs-=.5){stack.style.setProperty('--fs',fs+'px');if(sheets.slice(0,-1).every(s=>fits(s.firstChild)))break}
+  for(;fs>13;fs-=.5){stack.style.setProperty('--fs',fs+'px');if(sheets.slice(0,-1).every(s=>s===songP.s||fits(s.firstChild)))break}
+  const bh=low?118:Math.min(ih*.42,Math.max(150,iw*.62));songP.s.style.setProperty('--bh',bh+'px');songP.s.style.setProperty('--ls',Math.min(34,Math.max(20,Math.min(iw/11.5,bh/4)))+'px');for(let q=fs;q>12;q-=.5){songP.s.style.setProperty('--fl',q+'px');const c=getComputedStyle(lyricBox);if(songP.a.offsetHeight+songP.b.offsetHeight+bh+2*parseFloat(c.marginTop)<=ih)break}
   let ff=Math.min(fs,30);for(;ff>12;ff-=.5){fin.style.setProperty('--fs',ff+'px');let ns=Math.min(ff*5.4,h*.27);fin.style.setProperty('--ns',ns+'px');const nw=nameW.offsetWidth-.7*ns;if(nw>iw*.94)fin.style.setProperty('--ns',ns*iw*.94/nw+'px');if(fits(box))break}
   shape=null;if(broken)settle()}
 
@@ -114,7 +141,8 @@ const park=()=>{const r=stack.getBoundingClientRect(),side=W-r.right>150;goal.x=
 // ---- time ----
 let last=0;const live=new Set();
 function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;for(const f of[...live])f(dt);const k=1-Math.exp(-dt*(goal.lift>.5?9:30));for(const c of['x','y','lift'])nib[c]+=(goal[c]-nib[c])*k;drawPen();motes(dt);requestAnimationFrame(loop)}
-const run=(s,f)=>new Promise(r=>{let t=0;const g=dt=>{t+=dt;const u=Math.min(1,t/s);f&&f(u);if(u===1){live.delete(g);r()}};live.add(g)});
+let rush=false;                          // skip: everything on the way finishes at once
+const run=(s,f)=>rush?(f&&f(1),Promise.resolve()):new Promise(r=>{let t=0;const g=dt=>{t+=rush?s:dt;const u=Math.min(1,t/s);f&&f(u);if(u===1){live.delete(g);r()}};live.add(g)});
 const at=(x,y,l=0)=>{goal.x=x;goal.y=y;goal.lift=l};
 
 // ---- writing ----
@@ -156,23 +184,35 @@ function motes(dt){if(dc.width!==W||dc.height!==H){dc.width=W;dc.height=H}dx.cle
 // ---- the song: started by her tap on the page before (phones insist on a tap), or by the first touch here ----
 let tune=null;try{if(parent!==window&&parent.lastSong)tune=parent.lastSong}catch(e){}
 const framed=location.hash==='#wait'&&parent!==window;
-if(!tune){tune=new Audio(SONG);tune.loop=true}
-let begun=false;const playTune=()=>{if(begun&&tune.paused&&!document.hidden)tune.play().catch(()=>{})};
-for(const e of['pointerdown','touchend','click','keydown'])addEventListener(e,playTune);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)tune.pause();else playTune()});
-let kept=0;tune.addEventListener('pause',()=>{if(begun&&!document.hidden&&kept<4){kept++;setTimeout(playTune,200)}});
+let blessed=!!tune;if(!tune){tune=new Audio(SONG);tune.preload='auto'}
+let singing=false,endSong=null;const playTune=()=>{if(singing&&tune.paused&&!tune.ended&&!document.hidden)tune.play().then(()=>hear.hidden=true).catch(()=>{hear.hidden=false})};
+function bless(){if(blessed||singing)return;blessed=true;tune.muted=true;tune.play().then(()=>{if(!singing){tune.pause();tune.currentTime=0}tune.muted=false}).catch(()=>{tune.muted=false;blessed=false})}   // a silent tap now lets the song start by itself later
+for(const e of['pointerdown','touchend','click','keydown'])addEventListener(e,()=>singing?playTune():bless());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(singing)tune.pause()}else playTune()});
+let kept=0;tune.addEventListener('pause',()=>{if(singing&&!tune.ended&&!document.hidden&&kept<4){kept++;setTimeout(playTune,200)}});
+tune.addEventListener('ended',()=>endSong&&endSong());tune.addEventListener('error',()=>endSong&&endSong());
+
+// the words of one line, lit as they are sung, over three golden strings that tremble with each word
+let lineNo=-1;function setLine(n,all){lineNo=n;lyric.classList.remove('out');lyric.replaceChildren(...LYRICS[n].slice(1).map(([t,w])=>{const s=el('span',all?'on':'',w);s.at=t;return s}))}
+const sx=strings.getContext('2d');let shake=0,litWas=0,sT=0;
+function drawStrings(dt){sT+=dt;shake*=Math.exp(-dt*2.2);const w=lyricBox.clientWidth,h=lyricBox.clientHeight,k=Math.min(2,devicePixelRatio||1);if(strings.width!==Math.round(w*k)){strings.width=Math.round(w*k);strings.height=Math.round(h*k)}sx.setTransform(k,0,0,k,0,0);sx.clearRect(0,0,w,h);
+  for(let j=0;j<3;j++){const y=h*.84+(j-1)*6,a=(calm?0:.6+shake*4.5)*(1-j*.2);for(const[lw,al]of[[4,.12],[1,.8]]){sx.lineWidth=lw;sx.strokeStyle=`rgba(255,205,120,${al})`;sx.beginPath();for(let x=16;x<=w-16;x+=4){const u=(x-16)/(w-32),e=Math.sin(u*Math.PI);sx.lineTo(x,y+e*a*Math.sin(u*(9+j*4)*Math.PI+sT*(j%2?-15:13)))}sx.stroke()}}}
+async function sing(){live.add(drawStrings);lyricBox.classList.add('open');park();await run(1.5);rush=false;kept=0;const over=new Promise(r=>endSong=r);singing=true;tune.muted=false;try{tune.currentTime=0}catch(e){}
+  const follow=()=>{const t=tune.currentTime+.08;let n=-1;LYRICS.forEach((l,i)=>{if(t>=l[1][0]-.1)n=i});if(n<0||(tune.paused&&t<.1))return;if(n!==lineNo){setLine(n);litWas=0}let lit=0;for(const s of lyric.children){const on=t>=s.at;s.classList.toggle('on',on);lit+=on}if(lit>litWas)shake=1;litWas=lit;const nx=LYRICS[n+1];lyric.classList.toggle('out',!!nx&&nx[1][0]-t<.3&&t>LYRICS[n][0]-.1)};
+  live.add(follow);playTune();await over;endSong=null;singing=false;live.delete(follow);tune.pause();hear.hidden=true;lyric.classList.add('out');await run(.6);setLine(STAYS,true);shake=.6;await run(.9)}
 const called=()=>framed?new Promise(r=>{addEventListener('message',e=>{if(e.data==='begin')r()});parent.postMessage('ready','*')}):Promise.resolve();
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
-const pressed=()=>new Promise(r=>{turn.classList.add('on');turn.onclick=()=>{turn.onclick=null;turn.classList.remove('on');r()}});
+const pressed=()=>new Promise(r=>{rush=false;turn.classList.add('on');turn.onclick=()=>{turn.onclick=null;turn.classList.remove('on');r()}});
+const skipB=$('#skip');skipB.hidden=!SHOW_SKIP;skipB.onclick=()=>{if(endSong)endSong();else if(turn.onclick)turn.click();else rush=true};
 (async()=>{try{await Promise.race([Promise.all(['30px "La Belle Aurore"','60px "Pinyon Script"'].map(f=>document.fonts.load(f,'Vaibhavi'))),new Promise(r=>setTimeout(r,4000))])}catch(e){}
-  layout();addEventListener('resize',layout);park();Object.assign(nib,goal);if(calm)$('#pen').style.opacity=0;await called();begun=true;playTune();requestAnimationFrame(loop);document.body.classList.add('open');
+  layout();addEventListener('resize',layout);park();Object.assign(nib,goal);if(calm)$('#pen').style.opacity=0;await called();requestAnimationFrame(loop);document.body.classList.add('open');
   if(!calm)stack.animate([{transform:'perspective(1400px) translateY(-55vh) rotateX(58deg) rotateZ(-7deg) scale(1.15)',opacity:0},{transform:'perspective(1400px) translateY(8px) rotateX(-3deg) rotateZ(.6deg) scale(1.01)',opacity:1,offset:.72},{transform:'none',opacity:1}],{duration:2300,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'});await run(2.5);
-  for(let i=0;i<sheets.length-1;i++){await write(sheets[i]);park();await run(.5);await pressed();sheets[i].classList.add('turned');await run(1.25)}
+  for(let i=0;i<sheets.length-1;i++){if(sheets[i]===songP.s){await write(songP.a);await run(.4);await sing();await write(songP.b)}else await write(sheets[i]);park();await run(.5);await pressed();sheets[i].classList.add('turned');await run(1.25)}
   await write(lead);await run(.5);await writeName();park();await run(.7);await snap();if(calm){after.classList.add('on');$('#pen').style.opacity=1}
   await run(.5);glow=.8;burst();setTimeout(burst,900);await run(calm?.1:2.6,u=>gold.style.setProperty('--g',u*120+'%'));await run(.5);
   for(const p of vow.children){for(const s of p.children){s.classList.add('on');const r=s.getBoundingClientRect();for(let i=0;i<7;i++)spark(1,r.left+r.width*Math.random(),r.top+r.height*(.3+.5*Math.random()),20);await run(calm?.02:.3)}await run(calm?.1:1)}
   sign.classList.add('on');document.body.classList.add('finished');
-  await run(2.2);turn.textContent=AGAIN;turn.classList.add('ask','on');turn.onclick=()=>{turn.onclick=null;document.body.classList.remove('open');setTimeout(()=>{(framed?parent:window).location.href=LETTER},1900)}})();
+  await run(2.2);rush=false;turn.textContent=AGAIN;turn.classList.add('ask','on');turn.onclick=()=>{turn.onclick=null;document.body.classList.remove('open');setTimeout(()=>{(framed?parent:window).location.href=LETTER},1900)}})();
 </script>
 </body></html>
