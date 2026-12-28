@@ -98,9 +98,10 @@ const LYRICS=[
  [31.1,[26,'तुम'],[26.7,'एक'],[27.1,'मुसाफ़िर'],[28.2,'हो,'],[28.5,'मैं'],[28.9,'कोई'],[29.6,'राह'],[30.2,'अनजानी']],
  [37,[31.2,'मन'],[31.6,'चाहा'],[32.3,'मोड़'],[32.9,'ले'],[33.3,'तो,'],[34,'मेरे'],[34.7,'यार'],[35.1,'बात'],[35.7,'बन'],[36.1,'जानी']],
  [42.1,[37.05,'मैं'],[37.3,'रंग'],[37.8,'शरबतों'],[39.05,'का,'],[39.3,'तू'],[39.6,'मीठे'],[40.2,'घाट'],[41,'का'],[41.25,'पानी']]];
+const PEN_SOUND=1;                       // how loud the nib is on the paper. 0 = silent
 const STAYS=3;                           // the line left glowing in the window when the song is over: take this promise
 const SHOW_SKIP=true;                    // the skip button, for checking. set to false before gifting
-const AGAIN='Samje? Nhi Samje?',LETTER='letter.html?v=9';   // the last button: back to the letters
+const AGAIN='Samje? Nhi Samje?',LETTER='letter.html?v=10';   // the last button: back to the letters
 const PACE=1;                            // bigger = slower writing
 
 const $=q=>document.querySelector(q),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,stack=$('#stack'),turn=$('#turn');
@@ -145,13 +146,21 @@ let rush=false;                          // skip: everything on the way finishes
 const run=(s,f)=>rush?(f&&f(1),Promise.resolve()):new Promise(r=>{let t=0;const g=dt=>{t+=rush?s:dt;const u=Math.min(1,t/s);f&&f(u);if(u===1){live.delete(g);r()}};live.add(g)});
 const at=(x,y,l=0)=>{goal.x=x;goal.y=y;goal.lift=l};
 
+// ---- the sound of the nib on paper: made here, heard only while the pen is really writing ----
+let actx=null,nibGain=null,nibTone=null;try{if(parent!==window&&parent.penAudio)actx=parent.penAudio}catch(e){}
+function nibSound(){if(!PEN_SOUND||calm||nibGain)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const sr=actx.sampleRate,b=actx.createBuffer(1,sr*3,sr),d=b.getChannelData(0);let grain=.6,soft=0;for(let i=0;i<d.length;i++){if(i%90===0)grain=.35+.65*Math.random()**2;soft+=(grain-soft)*.02;d[i]=(Math.random()*2-1)*soft+(Math.random()<.0007?(Math.random()-.5)*1.4:0)}   // paper is rough: uneven hiss with tiny catches
+  const src=actx.createBufferSource();src.buffer=b;src.loop=true;nibTone=actx.createBiquadFilter();nibTone.type='bandpass';nibTone.frequency.value=2600;nibTone.Q.value=.8;const soften=actx.createBiquadFilter();soften.type='lowpass';soften.frequency.value=5200;nibGain=actx.createGain();nibGain.gain.value=0;src.connect(nibTone).connect(soften).connect(nibGain).connect(actx.destination);src.start()}catch(e){actx=null}}
+const wakePen=()=>{nibSound();if(actx&&actx.state!=='running')actx.resume().catch(()=>{})};
+for(const e of['pointerdown','touchend','click','keydown'])addEventListener(e,wakePen);
+function scratch(wave,press=1){if(rush||!nibGain||actx.state!=='running'||document.hidden)return;const t=actx.currentTime,g=nibGain.gain,v=Math.cos(wave);g.cancelScheduledValues(t);g.setTargetAtTime(PEN_SOUND*press*(.05+.2*Math.abs(v)),t,.014);g.setTargetAtTime(0,t+.07,.022);nibTone.frequency.setTargetAtTime(v>0?2300:3100,t,.02)}   // down strokes lower, up strokes lighter; it fades by itself when the nib stops
+
 // ---- writing ----
 async function strokeWord(w,secs,again){const r=w.getBoundingClientRect(),fs=parseFloat(getComputedStyle(w).fontSize),x0=r.left+.3*fs,ww=r.width-.6*fs,base=r.top+r.height*.56,n=w.textContent.length;const t=again?w.twice:w;
   if(again)t.style.cssText='opacity:1;-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--q) - 5%),#0000 var(--q));mask-image:linear-gradient(90deg,#000 calc(var(--q) - 5%),#0000 var(--q))';
-  if(!again)w.style.color='#c8871f';await run(secs,u=>{spark(.35);at(x0+ww*u,base+Math.sin(u*n*3.6)*fs*.17);t.style.setProperty(again?'--q':'--p',(.3*fs+ww*u)/r.width*100+5+u*8+'%')});if(!again){w.classList.add('done');w.style.color='';dry(w)}}
+  if(!again)w.style.color='#c8871f';await run(secs,u=>{spark(.35);scratch(u*n*3.6,again?1.15:1);at(x0+ww*u,base+Math.sin(u*n*3.6)*fs*.17);t.style.setProperty(again?'--q':'--p',(.3*fs+ww*u)/r.width*100+5+u*8+'%')});if(!again){w.classList.add('done');w.style.color='';dry(w)}}
 // fresh ink is molten gold, then it cools to blue
 const dry=w=>w.animate([{color:'#c8871f',textShadow:'0 0 12px #ffb93d'},{color:'#a8701c',textShadow:'0 0 8px #ffb93d99',offset:.3},{color:'#1d2747',textShadow:'0 0 0 #ffb93d00'}],{duration:2000,easing:'ease-out'});
-async function underline(w){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','under');s.setAttribute('viewBox','0 0 100 12');s.setAttribute('preserveAspectRatio','none');s.innerHTML='<path vector-effect="non-scaling-stroke" pathLength="1" d="M9 6C34 2 66 3 92 5"/>';w.append(s);const p=s.firstChild,r=w.getBoundingClientRect();p.style.strokeDasharray=1;await run(.42,u=>{p.style.strokeDashoffset=1-u;at(r.left+r.width*(.09+.83*u),r.bottom-.45*parseFloat(getComputedStyle(w).fontSize))})}
+async function underline(w){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','under');s.setAttribute('viewBox','0 0 100 12');s.setAttribute('preserveAspectRatio','none');s.innerHTML='<path vector-effect="non-scaling-stroke" pathLength="1" d="M9 6C34 2 66 3 92 5"/>';w.append(s);const p=s.firstChild,r=w.getBoundingClientRect();p.style.strokeDasharray=1;await run(.42,u=>{p.style.strokeDashoffset=1-u;scratch(0,.9);at(r.left+r.width*(.09+.83*u),r.bottom-.45*parseFloat(getComputedStyle(w).fontSize))})}
 async function write(root){const ws=[...root.querySelectorAll('.w')].filter(w=>w!==nameW);if(calm){ws.forEach(w=>w.classList.add('done'));ws.forEach(w=>{if(w.twice)w.twice.style.opacity=1});return}
   let py=null;for(const w of ws){const r=w.getBoundingClientRect(),t=w.firstChild.data,fresh=py===null||Math.abs(r.top-py)>8;py=r.top;at(r.left+8,r.top+r.height*.56,fresh?.8:.25);await run((fresh?.34:.045)*PACE);await strokeWord(w,(.085+t.length*.03)*PACE);
     if(w.twice){at(r.left+8,r.top+r.height*.56,.8);await run(.45);await strokeWord(w,.75,true);await run(.35)}
@@ -161,7 +170,7 @@ let shape=null;                          // where the ink of each column of the 
 function nameShape(){const cs=getComputedStyle(nameW),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),f='100px '+cs.fontFamily;x.font=f;const w=Math.ceil(x.measureText(NAME).width);c.width=w+70;c.height=200;x.font=f;x.fillText(NAME,35,120);const d=x.getImageData(0,0,c.width,200).data,o=[];let a=60,b=120;for(let i=0;i<=w;i++){let t=-1,e=-1;for(let j=0;j<200;j++)if(d[(j*c.width+i+35)*4+3]>90){if(t<0)t=j;e=j}if(t>=0){a=t;b=e}o.push([(a-120)/100,(b-120)/100])}const m=x.measureText(NAME);return{o,b:.2+(1.15-(m.fontBoundingBoxAscent+m.fontBoundingBoxDescent)/100)/2+m.fontBoundingBoxAscent/100}}
 async function writeName(){if(calm){nameW.classList.add('done');return}
   const fs=parseFloat(getComputedStyle(nameW).fontSize);let r=nameW.getBoundingClientRect();at(r.left+.35*fs,r.top+r.height*.4,.9);await run(.9);
-  await run(4.6,u=>{spark(.8);shape=shape||nameShape();const f=parseFloat(getComputedStyle(nameW).fontSize);r=nameW.getBoundingClientRect();const o=shape.o[Math.round(u*(shape.o.length-1))],s=.5+.5*Math.sin(u*62);at(r.left+(.35+0)*f+(r.width-.7*f)*u,r.top+(shape.b+o[0]+(o[1]-o[0])*s)*f,0);nameW.style.setProperty('--p',(.35*f+(r.width-.7*f)*u)/r.width*100+3+u*20+'%')});nameW.classList.add('done')}
+  await run(4.6,u=>{spark(.8);scratch(u*62,1.1);shape=shape||nameShape();const f=parseFloat(getComputedStyle(nameW).fontSize);r=nameW.getBoundingClientRect();const o=shape.o[Math.round(u*(shape.o.length-1))],s=.5+.5*Math.sin(u*62);at(r.left+(.35+0)*f+(r.width-.7*f)*u,r.top+(shape.b+o[0]+(o[1]-o[0])*s)*f,0);nameW.style.setProperty('--p',(.35*f+(r.width-.7*f)*u)/r.width*100+3+u*20+'%')});nameW.classList.add('done')}
 
 // ---- break the pen there ----
 function blot(x,y,r,d){const n=14,p=[];for(let i=0;i<n;i++){const a=i/n*6.283,q=r*(.82+Math.random()*.3);p.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}let s='';for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];s+=(i?'Q'+a.map(v=>v.toFixed(1))+' ':'M')+m.map(v=>v.toFixed(1))+' '}const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',s+`Q${p[0].map(v=>v.toFixed(1))} ${((p[0][0]+p[1][0])/2).toFixed(1)} ${((p[0][1]+p[1][1])/2).toFixed(1)}Z`);e.style.cssText=`transform-origin:${x}px ${y}px`;ink.append(e);e.animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:calm?1:260+r*40,delay:calm?0:d,fill:'both',easing:'cubic-bezier(.1,.8,.3,1)'})}
@@ -189,7 +198,8 @@ let singing=false,endSong=null;const playTune=()=>{if(singing&&tune.paused&&!tun
 function bless(){if(blessed||singing)return;blessed=true;tune.muted=true;tune.play().then(()=>{if(!singing){tune.pause();tune.currentTime=0}tune.muted=false}).catch(()=>{tune.muted=false;blessed=false})}   // a silent tap now lets the song start by itself later
 for(const e of['pointerdown','touchend','click','keydown'])addEventListener(e,()=>singing?playTune():bless());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(singing)tune.pause()}else playTune()});
-let kept=0;tune.addEventListener('pause',()=>{if(singing&&!tune.ended&&!document.hidden&&kept<4){kept++;setTimeout(playTune,200)}});
+let kept=0;tune.addEventListener('pause',()=>{if(!singing||tune.ended||document.hidden)return;if(kept++<30)setTimeout(playTune,150);else hear.hidden=false});   // paused by something outside: carry on, or offer a tap
+if('mediaSession' in navigator)try{navigator.mediaSession.setActionHandler('pause',()=>{});navigator.mediaSession.setActionHandler('play',()=>playTune())}catch(e){}
 tune.addEventListener('ended',()=>endSong&&endSong());tune.addEventListener('error',()=>endSong&&endSong());
 
 // the words of one line, lit as they are sung, over three golden strings that tremble with each word
@@ -206,7 +216,7 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 const pressed=()=>new Promise(r=>{rush=false;turn.classList.add('on');turn.onclick=()=>{turn.onclick=null;turn.classList.remove('on');r()}});
 const skipB=$('#skip');skipB.hidden=!SHOW_SKIP;skipB.onclick=()=>{if(endSong)endSong();else if(turn.onclick)turn.click();else rush=true};
 (async()=>{try{await Promise.race([Promise.all(['30px "La Belle Aurore"','60px "Pinyon Script"'].map(f=>document.fonts.load(f,'Vaibhavi'))),new Promise(r=>setTimeout(r,4000))])}catch(e){}
-  layout();addEventListener('resize',layout);park();Object.assign(nib,goal);if(calm)$('#pen').style.opacity=0;await called();requestAnimationFrame(loop);document.body.classList.add('open');
+  layout();addEventListener('resize',layout);park();Object.assign(nib,goal);if(calm)$('#pen').style.opacity=0;await called();wakePen();requestAnimationFrame(loop);document.body.classList.add('open');
   if(!calm)stack.animate([{transform:'perspective(1400px) translateY(-55vh) rotateX(58deg) rotateZ(-7deg) scale(1.15)',opacity:0},{transform:'perspective(1400px) translateY(8px) rotateX(-3deg) rotateZ(.6deg) scale(1.01)',opacity:1,offset:.72},{transform:'none',opacity:1}],{duration:2300,easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'});await run(2.5);
   for(let i=0;i<sheets.length-1;i++){if(sheets[i]===songP.s){await write(songP.a);await run(.4);await sing();await write(songP.b)}else await write(sheets[i]);park();await run(.5);await pressed();sheets[i].classList.add('turned');await run(1.25)}
   await write(lead);await run(.5);await writeName();park();await run(.7);await snap();if(calm){after.classList.add('on');$('#pen').style.opacity=1}

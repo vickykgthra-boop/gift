@@ -276,7 +276,7 @@ if('mediaSession' in navigator)try{navigator.mediaSession.setActionHandler('paus
 // after the closing line, the way to the last page (also if a phone never let the song play)
 const SHOW_SKIP=true;                    // the skip button, for checking. set to false before gifting
 // it opens inside this page, so that its song can start with her tap (phones need that)
-const NEXT_PAGE='last.html?v=3',LAST_SONG='last/song.mp3',onward=$('#onward');let lastPage=null,lastReady=false;
+const NEXT_PAGE='last.html?v=4',LAST_SONG='last/song.mp3',onward=$('#onward');let lastPage=null,lastReady=false;
 const lastSong=window.lastSong=new Audio();lastSong.preload='auto';lastSong.src=LAST_SONG;
 function openLast(){lastPage=document.createElement('iframe');lastPage.title='The last page';lastPage.allow='autoplay';lastPage.src=NEXT_PAGE+'#wait';body.append(lastPage)}
 addEventListener('message',e=>{if(lastPage&&e.source===lastPage.contentWindow&&e.data==='ready')lastReady=true});
@@ -285,6 +285,7 @@ function placeOnward(){const r=sub.getBoundingClientRect(),top=$('#words').getBo
 setInterval(()=>{if(document.hidden||!live)return;sungFor++;if(!endAt&&(song.ended||sungFor>75))endAt=sungFor;if(endAt&&!lastPage)openLast();if(endAt&&sungFor>=endAt+4){placeOnward();onward.classList.add('on')}},1000);
 const skipB=$('#skip');skipB.hidden=!SHOW_SKIP;skipB.onclick=e=>{skipB.hidden=true;onward.onclick&&onward.onclick(e)};
 onward.onclick=e=>{e.stopPropagation();onward.onclick=null;live=wanted=false;song.pause();if(!lastPage)openLast();
+  try{window.penAudio=window.penAudio||new(window.AudioContext||window.webkitAudioContext)();window.penAudio.resume()}catch(e){}   // for the sound of the pen
   lastSong.muted=true;lastSong.play().then(()=>{lastSong.pause();lastSong.currentTime=0;lastSong.muted=false}).catch(()=>{lastSong.muted=false});   // her tap lets the song play later, inside the last page
   body.classList.add('leaving');
   const go=(n=0)=>{if(!lastReady){if(n<150)setTimeout(go,100,n+1);else location.href=NEXT_PAGE;return}lastPage.classList.add('on');window.requestAnimationFrame=()=>0;lastPage.contentWindow.postMessage('begin','*');lastPage.focus()};setTimeout(go,900)};   // this page's own drawing stops once it is covered
